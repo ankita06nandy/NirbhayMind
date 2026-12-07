@@ -43,14 +43,21 @@ function localDateKey(date) {
 }
 
 function checkinDateKey(checkIn) {
-  const raw = String(checkIn.date || "");
+  const raw = String(checkIn.date || "").trim();
+  const isoDate = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoDate) {
+    return [isoDate[1], isoDate[2].padStart(2, "0"), isoDate[3].padStart(2, "0")].join("-");
+  }
   const parts = raw.split(/[/-]/).map(Number);
   if (parts.length === 3 && parts.every(Number.isFinite)) {
-    let [first, second, third] = parts;
+    const [first, second, third] = parts;
     const year = third < 100 ? 2000 + third : third;
     const day = first > 12 ? first : second;
     const month = first > 12 ? second : first;
-    return localDateKey(new Date(year, month - 1, day));
+    const parsed = new Date(year, month - 1, day);
+    if (parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day) {
+      return localDateKey(parsed);
+    }
   }
   const localId = String(checkIn.id || "").match(/^LOCAL-(\d+)$/);
   return localId ? localDateKey(new Date(Number(localId[1]))) : "";
