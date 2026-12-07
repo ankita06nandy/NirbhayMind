@@ -126,14 +126,13 @@ function Journal({ userId }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [search, setSearch] = useState("");
-  const [prompt, setPrompt] = useState("");
 
   useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(entries));
   }, [entries, storageKey]);
 
   const filtered = entries.filter((entry) => (entry.title + " " + entry.body).toLowerCase().includes(search.toLowerCase()));
-  const resetEditor = () => { setActiveId(null); setTitle(""); setBody(""); setPrompt(""); };
+  const resetEditor = () => { setActiveId(null); setTitle(""); setBody(""); };
   const startNew = () => { resetEditor(); setActiveId("new"); };
   const editEntry = (entry) => { setActiveId(entry.id); setTitle(entry.title); setBody(entry.body); setPrompt(""); };
   const saveEntry = (event) => {
@@ -160,7 +159,7 @@ function Journal({ userId }) {
       {!activeId ? <>
         <p className="wh-muted">Write freely. You do not need to make sense of everything right now.</p>
         <button className="wh-primary" onClick={startNew}><Plus size={17} /> Write something</button>
-        <div className="wh-prompts"><strong>Need a little inspiration?</strong>{PROMPTS.map((item) => <button key={item} onClick={() => { setPrompt(item); setBody(item + "\n\n"); setActiveId("new"); }}>{item}</button>)}</div>
+        <div className="wh-prompts"><strong>Need a little inspiration?</strong>{PROMPTS.map((item) => <button key={item} onClick={() => { setBody(item + "\n\n"); setActiveId("new"); }}>{item}</button>)}</div>
       </> : <form onSubmit={saveEntry} className="wh-editor-form">
         <label>Title<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Give this entry a title (optional)" maxLength={100} /></label>
         <label>Your thoughts<textarea value={body} onChange={(event) => setBody(event.target.value)} placeholder="Start wherever you are..." rows={9} maxLength={10000} autoFocus /></label>
