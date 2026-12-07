@@ -11,6 +11,7 @@ import Alerts from "./pages/Alerts";
 import Resources from "./pages/Resources";
 import Profile from "./pages/Profile";
 import SMS from "./pages/SMS";
+import WellnessHub from "./pages/WellnessHub";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import {
@@ -49,6 +50,8 @@ import {
   MoreHorizontal,
   ArrowRight,
   LogOut,
+  Wind,
+  CircleHelp,
 } from "lucide-react";
 
 import "./App.css";
@@ -304,6 +307,25 @@ if (currentPage === "profile") {
       }}
       onBack={() => setCurrentPage("home")}
     />
+    </>
+  );
+}
+if (["mood-calendar", "journal", "breathing", "faq"].includes(currentPage)) {
+  const initialTab = {
+    "mood-calendar": "calendar",
+    journal: "journal",
+    breathing: "breathing",
+    faq: "faq",
+  }[currentPage];
+  return (
+    <>
+      <SessionControls onLogout={handleLogout} />
+      <WellnessHub
+        checkIns={checkIns}
+        userId={authenticatedVictimId}
+        initialTab={initialTab}
+        onBack={() => setCurrentPage("home")}
+      />
     </>
   );
 }
@@ -697,6 +719,40 @@ if (currentPage === "sms") {
 
       </section>
 
+
+      {/* =====================================
+          WELLNESS SPACE
+      ===================================== */}
+      <section className="feature-grid">
+        <ActionCard
+          icon={<CalendarDays />}
+          iconClass="lavender"
+          title="Mood Calendar"
+          description={<>See your mood patterns<br />over time</>}
+          onClick={() => setCurrentPage("mood-calendar")}
+        />
+        <ActionCard
+          icon={<BookOpen />}
+          iconClass="teal"
+          title="Notes & Journal"
+          description={<>A private space to<br />write and reflect</>}
+          onClick={() => setCurrentPage("journal")}
+        />
+        <ActionCard
+          icon={<Wind />}
+          iconClass="green"
+          title="Breathing Exercises"
+          description={<>Take a pause and<br />find your rhythm</>}
+          onClick={() => setCurrentPage("breathing")}
+        />
+        <ActionCard
+          icon={<CircleHelp />}
+          iconClass="yellow"
+          title="FAQs"
+          description={<>Answers and guidance<br />when you need them</>}
+          onClick={() => setCurrentPage("faq")}
+        />
+      </section>
 
       {/* =====================================
           LOWER SECTION
