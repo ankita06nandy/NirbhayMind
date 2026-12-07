@@ -1,4 +1,27 @@
 /* NirbhayMind shared dark theme. Applied only when the user selects dark mode. */
+/* Explicit theme choice takes precedence over the operating-system preference. */
+[data-theme="light"] {
+  color-scheme: light;
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #ffffff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+}
+[data-theme="dark"] {
+  --text: #c4b9b5;
+  --text-h: #f0e8e4;
+  --bg: #171719;
+  --border: #403b40;
+  --code-bg: #29262b;
+  --accent: #d6a1e8;
+  --accent-bg: rgba(214, 161, 232, 0.15);
+  --accent-border: rgba(214, 161, 232, 0.5);
+}
+
 [data-theme="dark"] {
   color-scheme: dark;
   background: #171719;
