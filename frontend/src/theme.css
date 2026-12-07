@@ -547,6 +547,24 @@
   .session-controls .theme-toggle { min-height: 36px; padding: 7px 9px; }
   .session-controls .session-logout-button { padding: 7px 9px; }
 }
+
+@media (max-width: 650px) {
+  .header-actions .theme-toggle {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .header-actions .theme-toggle span,
+  .session-controls .theme-toggle span,
+  .theme-toggle-floating span { display: none; }
+  .theme-toggle-floating {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle { transition: none; }
 }
