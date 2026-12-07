@@ -50,11 +50,14 @@ import {
   MoreHorizontal,
   ArrowRight,
   LogOut,
+  Moon,
+  Sun,
   Wind,
   CircleHelp,
 } from "lucide-react";
 
 import "./App.css";
+import "./theme.css";
 import { LANGUAGE_LABELS, LANGUAGES, useI18n } from "./i18n";
 import { sortCheckIns } from "./checkinUtils";
 
@@ -73,9 +76,26 @@ function App() {
   const [dashboard, setDashboard] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem("nirbhaymind_theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
   const changeLanguage = (nextLanguage) => {
     setLanguage(nextLanguage);
   };
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("nirbhaymind_theme", theme);
+    } catch {
+      // Theme still works for this session when storage is unavailable.
+    }
+  }, [theme]);
   
 
 
@@ -153,34 +173,43 @@ function App() {
     return <main className="app"><p>Loading counsellor dashboard...</p></main>;
   }
   return (
-  <CounsellorDashboard
-    data={counsellorDashboard.data}
-    profile={counsellorDashboard.profile}
-    searchItems={counsellorDashboard.searchItems}
-    stateRiskData={counsellorDashboard.stateRiskData}
-    districtRiskData={counsellorDashboard.districtRiskData}
-    onLogout={handleLogout}
-  />
+  <>
+    <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
+    <CounsellorDashboard
+      data={counsellorDashboard.data}
+      profile={counsellorDashboard.profile}
+      searchItems={counsellorDashboard.searchItems}
+      stateRiskData={counsellorDashboard.stateRiskData}
+      districtRiskData={counsellorDashboard.districtRiskData}
+      onLogout={handleLogout}
+    />
+  </>
   );
 }
   if (!authenticatedVictimId) {
     if (authPage === "login") {
       return (
-        <Login
-          onBack={() => {
-            setAuthError("");
-            setAuthPage("landing");
-          }}
-          onLogin={handleLogin}
-          loading={authLoading}
-          error={authError}
-        />
+        <>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
+          <Login
+            onBack={() => {
+              setAuthError("");
+              setAuthPage("landing");
+            }}
+            onLogin={handleLogin}
+            loading={authLoading}
+            error={authError}
+          />
+        </>
       );
     }
   return (
-  <Landing
-    onLogin={() => setAuthPage("login")}
-  />
+  <>
+    <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
+    <Landing
+      onLogin={() => setAuthPage("login")}
+    />
+  </>
   );
   }
 
@@ -205,7 +234,7 @@ function App() {
   if (currentPage === "mood") {
     return (
       <>
-      <SessionControls onLogout={handleLogout} />
+      <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
       <MoodCheck
         onBack={() => setCurrentPage("home")}
         onComplete={async (result) => {
@@ -228,7 +257,7 @@ function App() {
   if (currentPage === "history") {
     return (
       <>
-      <SessionControls onLogout={handleLogout} />
+      <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
       <History
         checkIns={checkIns}
         onBack={() => setCurrentPage("home")}
@@ -239,7 +268,7 @@ function App() {
   if (currentPage === "ai-chat") {
   return (
     <>
-    <SessionControls onLogout={handleLogout} />
+    <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
     <AIChat
       onBack={() => setCurrentPage("home")}
     />
@@ -249,7 +278,7 @@ function App() {
   if (currentPage === "voice-support") {
   return (
     <>
-    <SessionControls onLogout={handleLogout} />
+    <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
     <VoiceSupport
       language={language}
       onLanguageChange={changeLanguage}
@@ -261,7 +290,7 @@ function App() {
  if (currentPage === "my-case") {
   return (
   <>
-  <SessionControls onLogout={handleLogout} />
+  <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
   <MyCase
       caseData={dashboard.case}
       onSupport={() => setCurrentPage("resources")}
@@ -273,7 +302,7 @@ function App() {
 if (currentPage === "alerts") {
   return (
     <>
-    <SessionControls onLogout={handleLogout} />
+    <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
     <Alerts
       alerts={dashboard.alerts}
       onBack={() => setCurrentPage("home")}
@@ -284,7 +313,7 @@ if (currentPage === "alerts") {
 if (currentPage === "resources") {
   return (
     <>
-    <SessionControls onLogout={handleLogout} />
+    <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
     <Resources
       onNavigate={setCurrentPage}
       onBack={() => setCurrentPage("home")}
@@ -295,11 +324,13 @@ if (currentPage === "resources") {
 if (currentPage === "profile") {
   return (
     <>
-    <SessionControls onLogout={handleLogout} />
+    <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
     <Profile
       profile={dashboard.profile}
       language={language}
       onLanguageChange={changeLanguage}
+      theme={theme}
+      onToggleTheme={toggleTheme}
       onNavigate={setCurrentPage}
       onLogout={() => {
         setAuthenticatedVictimId(null);
@@ -320,7 +351,7 @@ if (["mood-calendar", "journal", "breathing", "faq"].includes(currentPage)) {
   }[currentPage];
   return (
     <>
-      <SessionControls onLogout={handleLogout} />
+      <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
       <WellnessHub
         checkIns={checkIns}
         userId={authenticatedVictimId}
@@ -333,7 +364,7 @@ if (["mood-calendar", "journal", "breathing", "faq"].includes(currentPage)) {
 if (currentPage === "sms") {
   return (
     <>
-    <SessionControls onLogout={handleLogout} />
+    <SessionControls onLogout={handleLogout} theme={theme} onToggleTheme={toggleTheme} />
     <SMS
       onBack={() => setCurrentPage("home")}
     />
@@ -402,6 +433,8 @@ if (currentPage === "sms") {
         </div>
 
         <div className="header-actions">
+
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
 
           <button className="notification-button" onClick={() => setCurrentPage("alerts")} aria-label={t("Open alerts")}>
 
@@ -1197,12 +1230,32 @@ function NavItem({
   );
 }
 
-function SessionControls({ onLogout }) {
+function SessionControls({ onLogout, theme, onToggleTheme }) {
   const { t } = useI18n();
   return (
-    <button className="session-logout-button" onClick={onLogout}>
-      <LogOut size={15} />
-      {t("Log Out")}
+    <div className="session-controls">
+      <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+      <button className="session-logout-button" onClick={onLogout}>
+        <LogOut size={15} />
+        {t("Log Out")}
+      </button>
+    </div>
+  );
+}
+
+function ThemeToggle({ theme, onToggle, className = "" }) {
+  const isDark = theme === "dark";
+  return (
+    <button
+      type="button"
+      className={`theme-toggle ${className}`.trim()}
+      onClick={onToggle}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={isDark}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+    >
+      {isDark ? <Sun size={17} /> : <Moon size={17} />}
+      <span>{isDark ? "Light mode" : "Dark mode"}</span>
     </button>
   );
 }
