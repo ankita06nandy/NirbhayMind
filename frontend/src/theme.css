@@ -465,6 +465,58 @@
 [data-theme="dark"] .profile-dropdown-divider { background: #4b424b; }
 [data-theme="dark"] .sidebar-logout { color: #f0d8d2; }
 
+
+/* Mood check flow */
+[data-theme="dark"] .mood-page {
+  background: #171719 !important;
+  color: #eee8e3 !important;
+}
+[data-theme="dark"] .mood-header h1,
+[data-theme="dark"] .mood-intro h2,
+[data-theme="dark"] .question-title h3,
+[data-theme="dark"] .mood-success-card h1 { color: #f0d8d2 !important; }
+[data-theme="dark"] .mood-header p,
+[data-theme="dark"] .mood-intro p,
+[data-theme="dark"] .mood-success-card > p,
+[data-theme="dark"] .question-title { color: #c4b9b5 !important; }
+[data-theme="dark"] .back-btn {
+  background: #352e34;
+  color: #f0d8d2;
+}
+[data-theme="dark"] .mood-intro {
+  background: #2b3830;
+  color: #eee8e3;
+}
+[data-theme="dark"] .intro-icon { background: #3b3734; color: #d6c1b7; }
+[data-theme="dark"] .question-card,
+[data-theme="dark"] .mood-success-card {
+  background: #252327;
+  color: #eee8e3;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+[data-theme="dark"] .mood-option,
+[data-theme="dark"] .scale-option {
+  background: #302c31;
+  border-color: #4a4149;
+  color: #eee8e3;
+}
+[data-theme="dark"] .mood-option small { color: #d0c4c2; }
+[data-theme="dark"] .mood-option:hover,
+[data-theme="dark"] .mood-option.selected {
+  background: #3b4a40;
+  border-color: #829b89;
+}
+[data-theme="dark"] .scale-option:hover,
+[data-theme="dark"] .scale-option.selected {
+  background: #493b4b;
+  border-color: #957e9a;
+  color: #f1e7f2;
+}
+[data-theme="dark"] .score-preview { background: #332d32; }
+[data-theme="dark"] .score-preview span,
+[data-theme="dark"] .score-preview small { color: #c4b9b5; }
+[data-theme="dark"] .score-preview strong { color: #b8d0b7; }
+
 /* Mobile placement for the shared toggle */
 @media (max-width: 760px) {
   .theme-toggle-floating { top: 12px; right: 12px; }
