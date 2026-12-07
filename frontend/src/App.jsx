@@ -193,6 +193,7 @@ function App() {
   }
 
   const checkIns = sortCheckIns(dashboard.checkins);
+
   const latestCheckin = checkIns.at(-1);
   const wellbeingScore = latestCheckin?.score ?? "--";
   const riskLevel = latestCheckin?.risk ?? "Unknown";
