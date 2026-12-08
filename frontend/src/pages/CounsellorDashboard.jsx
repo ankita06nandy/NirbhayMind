@@ -5510,7 +5510,7 @@ function CounsellorOperationsPanel({
   assignedState,
   counsellorName,
 }) {
-  const [startDate, setStartDate] = useState("2026-12-01");
+  const [startDate, setStartDate] = useState("2026-12-08");
   const [endDate, setEndDate] = useState("2026-12-31");
   const [tasks, setTasks] = useState([
     { id: "T-104", title: "Follow up after counselling session", caseId: "V1001", owner: counsellorName, due: "2026-12-08", priority: "High", status: "Pending" },
@@ -5550,7 +5550,16 @@ function CounsellorOperationsPanel({
   };
   const inRange = (date) => date >= startDate && date <= endDate;
   const visibleTasks = tasks.filter((task) => inRange(task.due));
-  const visibleAppointments = appointments.filter((appointment) => inRange(appointment.date));
+  const calendarEndDate = calendarView === "day"
+    ? startDate
+    : calendarView === "week"
+      ? new Date(new Date(`${startDate}T00:00:00`).getTime() + 6 * 86400000).toISOString().slice(0, 10)
+      : endDate;
+  const visibleAppointments = appointments.filter((appointment) =>
+    appointment.date >= startDate &&
+    appointment.date <= endDate &&
+    appointment.date <= calendarEndDate
+  );
   const visibleActivities = activities.filter((activity) => inRange(activity.date));
   const coverage = coverageByDistrict[coverageDistrict] || coverageByDistrict[assignedDistrict] || coverageByDistrict.Kolkata;
   const metricLabel = districtMetric === "caseload" ? "Active caseload" : districtMetric === "followups" ? "Follow-up completion" : "Service coverage";
