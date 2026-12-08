@@ -176,7 +176,7 @@ function App() {
       navigate(destination, { replace: true });
     }
     setPortal(profile.role === "counsellor" ? "counsellor" : "victim");
-  }, [user?.id, profile?.role, profile?.victim_id, profile?.counsellor_id, profileLoading]);
+  }, [user?.id, profile?.role, profile?.victim_id, profile?.counsellor_id, profileLoading, location.pathname, navigate]);
   if (showSplash) {
     return (
       <SplashScreen
