@@ -8,6 +8,7 @@ function Login({ onBack, onLogin, loading: parentLoading, error: parentError, in
   const { t } = useI18n();
   const { signUp, resetPassword } = useAuth();
   const [mode, setMode] = useState(initialMode);
+  const [loginAudience, setLoginAudience] = useState("victim");
   useEffect(() => { setMode(initialMode); }, [initialMode]);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -58,12 +59,12 @@ function Login({ onBack, onLogin, loading: parentLoading, error: parentError, in
           {mode === "login" ? t("Back") : "Back to login"}
         </button>
         <img className="login-logo" src={nirbhaymindLogo} alt="NirbhayMind" />
-        <h1>{mode === "register" ? "Create your account" : mode === "forgot" ? "Reset your password" : t("Login to NirbhayMind")}</h1>
+        <h1>{mode === "register" ? "Create your account" : mode === "forgot" ? "Reset your password" : loginAudience === "state_admin" ? "State Administrator Sign In" : t("Login to NirbhayMind")}</h1>
         <p>{mode === "register"
           ? "Create a secure account to access your existing NirbhayMind case."
           : mode === "forgot"
             ? "Enter your registered email and we'll send a password reset link."
-            : "Sign in securely with your registered email and password."}</p>
+            : loginAudience === "state_admin" ? "Authorised state administrators only. Your access is determined by your assigned Supabase role." : "Sign in securely with your registered email and password."}</p>
 
         {mode === "register" && (
           <>
@@ -94,6 +95,7 @@ function Login({ onBack, onLogin, loading: parentLoading, error: parentError, in
           <div className="login-auth-links">
             <button type="button" onClick={() => { setMode("forgot"); setError(""); setMessage(""); }}>Forgot password?</button>
             <button type="button" onClick={() => { setMode("register"); setError(""); setMessage(""); }}>Create victim account</button>
+            <button type="button" onClick={() => setLoginAudience((current) => current === "state_admin" ? "victim" : "state_admin")}>{loginAudience === "state_admin" ? "Back to regular login" : "State Administrator access"}</button>
           </div>
         )}
         {mode === "register" && <p className="login-privacy"><ShieldCheck size={16} /> Staff and administrator accounts are provisioned by an authorised administrator.</p>}
