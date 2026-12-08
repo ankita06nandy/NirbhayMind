@@ -1,9 +1,9 @@
-import { ArrowLeft, HeartHandshake, LogIn, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, HeartHandshake, Landmark, LogIn, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useI18n } from "../i18n";
 import nirbhaymindLogo from "../assets/nirbhaymind_logo.jpg";
 
-function Login({ onBack, onLogin, loading, error }) {
+function Login({ onBack, onLogin, onStateAdmin, loading, error }) {
   const { t } = useI18n();
   const [victimId, setVictimId] = useState("");
   const [caseId, setCaseId] = useState("");
@@ -29,6 +29,11 @@ function Login({ onBack, onLogin, loading, error }) {
         <img className="login-logo" src={nirbhaymindLogo} alt="NirbhayMind" />
         <h1>{t("Login to NirbhayMind")}</h1>
         <p>{t("Choose how you want to access NirbhayMind.")}</p>
+        <button className="login-state-admin" type="button" onClick={onStateAdmin}>
+          <Landmark size={19} />
+          <span><b>State Administrator Dashboard</b><small>Open statewide dashboard preview</small></span>
+          <span className="login-state-admin-arrow">→</span>
+        </button>
         <div className="login-role-options" role="group" aria-label="Login type">
           <button
             type="button"
