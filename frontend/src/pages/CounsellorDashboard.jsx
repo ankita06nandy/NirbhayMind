@@ -1441,7 +1441,7 @@ function DistrictRiskOverview({
               width={650}
               height={390}
               className="district-risk-map"
-              aria-label={`${state} district risk map`}
+              aria-label={`${state} district ${districtMapLayer === "coverage" ? "service coverage" : "risk"} map`}
             >
               <Geographies
                 geography={{
@@ -5548,7 +5548,7 @@ function CounsellorOperationsPanel({
     "Hooghly": { counselling: 78, legal: 73, medical: 70, protection: 66, relocation: 57, centres: 10 },
   };
   const inRange = (date) => date >= startDate && date <= endDate;
-  const visibleTasks = tasks.filter((task) => inRange(task.due));
+  const visibleTasks = tasks.filter((task) => task.due <= endDate && (task.status === "Pending" || inRange(task.due)));
   const calendarEndDate = calendarView === "day"
     ? startDate
     : calendarView === "week"
