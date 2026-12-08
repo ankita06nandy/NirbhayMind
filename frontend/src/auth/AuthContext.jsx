@@ -16,15 +16,18 @@ export function AuthProvider({ children }) {
       return null;
     }
     setProfileLoading(true);
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id,email,full_name,phone,role,victim_id,counsellor_id,district,state")
-      .eq("id", user.id)
-      .single();
-    setProfileLoading(false);
-    if (error) throw error;
-    setProfile(data);
-    return data;
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id,email,full_name,phone,role,victim_id,counsellor_id,district,state")
+        .eq("id", user.id)
+        .single();
+      if (error) throw error;
+      setProfile(data);
+      return data;
+    } finally {
+      setProfileLoading(false);
+    }
   }, []);
 
   useEffect(() => {
