@@ -66,7 +66,7 @@ function App() {
   const [showSplash, setShowSplash] = useState(true);
   console.log("SPLASH TEST");
   const { t, language, setLanguage } = useI18n();
-  const { user, profile, loading: sessionLoading, profileLoading, signIn, signOut, refreshProfile } = useAuth();
+  const { user, profile, loading: sessionLoading, profileLoading, profileError, signIn, signOut, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const authenticatedVictimId = profile?.victim_id || null;
@@ -212,8 +212,12 @@ function App() {
     );
   }
 
+  if (!profile && !profileError) {
+    return <main className="app"><p>Loading your account profile...</p></main>;
+  }
+
   if (!profile) {
-    return <main className="app"><p role="alert">Your account profile is not available. Please contact NirbhayMind support.</p></main>;
+    return <main className="app"><p role="alert">Your account profile is not available: {profileError}. Please contact NirbhayMind support.</p></main>;
   }
 
   if (profile.role === "victim" && !profile.victim_id) {
