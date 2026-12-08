@@ -22,6 +22,7 @@ import {
   loginCounsellor,
 } from "./api";
 import CounsellorDashboard from "./pages/CounsellorDashboard";
+import StateAdministratorDashboard from "./pages/StateAdministratorDashboard";
 
 
 
@@ -165,6 +166,19 @@ function App() {
       />
     );
   }
+  if (portal === "state-admin") {
+    return (
+      <StateAdministratorDashboard
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onLogout={() => {
+          setPortal("victim");
+          setAuthPage("login");
+          setAuthError("");
+        }}
+      />
+    );
+  }
   if (portal === "counsellor") {
   if (loadError) {
     return <main className="app"><p role="alert">Unable to load counsellor data: {loadError}</p></main>;
@@ -196,6 +210,10 @@ function App() {
               setAuthPage("landing");
             }}
             onLogin={handleLogin}
+            onStateAdmin={() => {
+              setAuthError("");
+              setPortal("state-admin");
+            }}
             loading={authLoading}
             error={authError}
           />
