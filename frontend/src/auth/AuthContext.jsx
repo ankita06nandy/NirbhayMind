@@ -8,14 +8,17 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState("");
 
   const refreshProfile = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       setProfile(null);
+      setProfileError("");
       return null;
     }
     setProfileLoading(true);
+    setProfileError("");
     try {
       const { data, error } = await supabase
         .from("profiles")
@@ -24,7 +27,11 @@ export function AuthProvider({ children }) {
         .single();
       if (error) throw error;
       setProfile(data);
+      setProfileError("");
       return data;
+    } catch (error) {
+      setProfileError(error.message || "Unable to load your account profile");
+      throw error;
     } finally {
       setProfileLoading(false);
     }
@@ -54,10 +61,12 @@ export function AuthProvider({ children }) {
     let active = true;
     if (!session?.user) {
       setProfile(null);
+      setProfileError("");
       setProfileLoading(false);
       return undefined;
     }
     setProfileLoading(true);
+    setProfileError("");
     supabase
       .from("profiles")
       .select("id,email,full_name,phone,role,victim_id,counsellor_id,district,state")
@@ -68,8 +77,10 @@ export function AuthProvider({ children }) {
         if (error) {
           console.error("Unable to load NirbhayMind profile:", error.message);
           setProfile(null);
+          setProfileError(error.message || "Unable to load your account profile");
         } else {
           setProfile(data);
+          setProfileError("");
         }
         setProfileLoading(false);
       });
@@ -107,13 +118,14 @@ export function AuthProvider({ children }) {
     profile,
     loading,
     profileLoading,
+    profileError,
     refreshProfile,
     signUp,
     signIn,
     signOut,
     resetPassword,
     updatePassword,
-  }), [session, profile, loading, profileLoading, refreshProfile, signUp, signIn, signOut, resetPassword, updatePassword]);
+  }), [session, profile, loading, profileLoading, profileError, refreshProfile, signUp, signIn, signOut, resetPassword, updatePassword]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
