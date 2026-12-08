@@ -4,6 +4,9 @@ import AIChat from "./pages/AIChat";
 import welcomeScene from "./assets/welcome_scenario.jpg";
 import nirbhaymindLogo from "./assets/nirbhaymind_logo.jpg";
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "./auth/AuthContext";
+import LinkVictimIdentity from "./auth/LinkVictimIdentity";
 import MoodCheck from "./pages/MoodCheck";
 import History from "./pages/History";
 import MyCase from "./pages/MyCase";
@@ -18,8 +21,6 @@ import {
   createCheckin,
   getCounsellorDashboard,
   getDashboard,
-  login,
-  loginCounsellor,
 } from "./api";
 import CounsellorDashboard from "./pages/CounsellorDashboard";
 
@@ -65,10 +66,13 @@ function App() {
   const [showSplash, setShowSplash] = useState(true);
   console.log("SPLASH TEST");
   const { t, language, setLanguage } = useI18n();
-  const [authenticatedVictimId, setAuthenticatedVictimId] = useState(null);
-  const [authPage, setAuthPage] = useState("landing");
+  const { user, profile, loading: sessionLoading, profileLoading, signIn, signOut, refreshProfile } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const authenticatedVictimId = profile?.victim_id || null;
+  const authenticatedCounsellorId = profile?.counsellor_id || null;
+  const [authPage, setAuthPage] = useState(location.pathname === "/register" ? "register" : location.pathname === "/login" ? "login" : "landing");
   const [portal, setPortal] = useState("victim");
-  const [authenticatedCounsellorId, setAuthenticatedCounsellorId] = useState(null);
   const [counsellorDashboard, setCounsellorDashboard] = useState(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -124,46 +128,104 @@ function App() {
     return () => window.clearInterval(refreshTimer);
   }, [authenticatedCounsellorId]);
  
-  const handleLogin = async (role, identifier, secret) => {
+  const handleLogin = async (_role, email, password) => {
     setAuthLoading(true);
     setAuthError("");
     setLoadError("");
     try {
-      if (role === "counsellor") {
-        const result = await loginCounsellor(identifier);
-        setAuthenticatedVictimId(null);
-        setAuthenticatedCounsellorId(result.counsellorId);
-        setPortal("counsellor");
-      } else {
-        const result = await login(identifier, secret);
-        setAuthenticatedCounsellorId(null);
-        setCounsellorDashboard(null);
-        setAuthenticatedVictimId(result.victimId);
-        setPortal("victim");
-      }
+      const { error } = await signIn(email, password);
+      if (error) throw error;
       setAuthPage("landing");
     } catch (error) {
-      setAuthError(error.message);
+      setAuthError(error.message || "Unable to sign in");
     } finally {
       setAuthLoading(false);
     }
   };
 
+  const performLogout = async () => {
+    await signOut();
+    setCounsellorDashboard(null);
+    setDashboard(null);
+    setPortal("victim");
+    setCurrentPage("home");
+    setAuthPage("login");
+    navigate("/login");
+  };
+
   const handleLogout = () => {
     if (!window.confirm(t("Are you sure you want to log out?"))) return;
-    setAuthenticatedVictimId(null);
-    setAuthenticatedCounsellorId(null);
-    setCounsellorDashboard(null);
-    setPortal("victim");
-    setDashboard(null);
-    setCurrentPage("home");
+    performLogout();
   };
+
+  useEffect(() => {
+    if (location.pathname === "/login") setAuthPage("login");
+    else if (location.pathname === "/register") setAuthPage("register");
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!user || !profile || profileLoading) return;
+    const destinations = {
+      victim: "/victim/dashboard",
+      counsellor: "/counsellor/dashboard",
+      district_admin: "/district-admin/dashboard",
+      state_admin: "/state-admin/dashboard",
+    };
+    const destination = destinations[profile.role];
+    if (destination && location.pathname !== destination && location.pathname !== destination + "/") {
+      navigate(destination, { replace: true });
+    }
+    setPortal(profile.role === "counsellor" ? "counsellor" : "victim");
+  }, [user?.id, profile?.role, profile?.victim_id, profile?.counsellor_id, profileLoading]);
   if (showSplash) {
     return (
       <SplashScreen
         onComplete={() => setShowSplash(false)}
       />
     );
+  }
+
+  if (sessionLoading || (user && profileLoading)) {
+    return <main className="app"><p>Restoring your secure NirbhayMind session...</p></main>;
+  }
+
+  if (!user) {
+    if (authPage !== "landing") {
+      return (
+        <>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
+          <Login
+            initialMode={authPage}
+            onBack={() => { setAuthError(""); setAuthPage("landing"); navigate("/"); }}
+            onLogin={handleLogin}
+            loading={authLoading}
+            error={authError}
+          />
+        </>
+      );
+    }
+    return (
+      <>
+        <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
+        <Landing onLogin={() => { setAuthPage("login"); navigate("/login"); }} />
+      </>
+    );
+  }
+
+  if (!profile) {
+    return <main className="app"><p role="alert">Your account profile is not available. Please contact NirbhayMind support.</p></main>;
+  }
+
+  if (profile.role === "victim" && !profile.victim_id) {
+    return <LinkVictimIdentity onComplete={refreshProfile} />;
+  }
+
+  if (profile.role === "counsellor" && !profile.counsellor_id) {
+    return <main className="app"><p role="alert">Your counsellor account is awaiting administrator assignment. Please contact your NirbhayMind administrator.</p><button onClick={performLogout}>Sign out</button></main>;
+  }
+
+  if (profile.role === "district_admin" || profile.role === "state_admin") {
+    return <main className="app"><h1>NirbhayMind {profile.role === "state_admin" ? "State" : "District"} Administrator</h1><p>Your account is authenticated and your administrator role has been verified. The corresponding dashboard component is not present in the current GitHub main branch yet.</p><button onClick={handleLogout}>Sign out</button></main>;
   }
   if (portal === "counsellor") {
   if (loadError) {
@@ -186,32 +248,7 @@ function App() {
   </>
   );
 }
-  if (!authenticatedVictimId) {
-    if (authPage === "login") {
-      return (
-        <>
-          <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
-          <Login
-            onBack={() => {
-              setAuthError("");
-              setAuthPage("landing");
-            }}
-            onLogin={handleLogin}
-            loading={authLoading}
-            error={authError}
-          />
-        </>
-      );
-    }
-  return (
-  <>
-    <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
-    <Landing
-      onLogin={() => setAuthPage("login")}
-    />
-  </>
-  );
-  }
+
 
   if (loadError) {
     return <main className="app"><p role="alert">Unable to load your data: {loadError}</p></main>;
@@ -332,11 +369,7 @@ if (currentPage === "profile") {
       theme={theme}
       onToggleTheme={toggleTheme}
       onNavigate={setCurrentPage}
-      onLogout={() => {
-        setAuthenticatedVictimId(null);
-        setDashboard(null);
-        setCurrentPage("home");
-      }}
+      onLogout={performLogout}
       onBack={() => setCurrentPage("home")}
     />
     </>
