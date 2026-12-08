@@ -3155,6 +3155,11 @@ function CounsellorDashboard({
 
             </section>
 
+            <CounsellorOperationsPanel
+              assignedDistrict={assignedDistrict}
+              assignedState={assignedState}
+              counsellorName={counsellorName}
+            />
 
             {/* MAIN ANALYTICS GRID */}
 
@@ -5531,6 +5536,173 @@ function CounsellorDashboard({
 /* =====================================================
    SMALL COMPONENTS
 ===================================================== */
+
+
+/* =====================================================
+   COUNSELLOR OPERATIONS: WORKLOAD, TASKS, CALENDAR,
+   ACTIVITY, DISTRICT COMPARISON & SERVICE COVERAGE
+===================================================== */
+
+function CounsellorOperationsPanel({
+  assignedDistrict,
+  assignedState,
+  counsellorName,
+}) {
+  const [startDate, setStartDate] = useState("2026-12-01");
+  const [endDate, setEndDate] = useState("2026-12-31");
+  const [tasks, setTasks] = useState([
+    { id: "T-104", title: "Follow up after counselling session", caseId: "V1001", owner: counsellorName, due: "2026-12-08", priority: "High", status: "Pending" },
+    { id: "T-105", title: "Review unanswered wellbeing check-in", caseId: "V1002", owner: counsellorName, due: "2026-12-09", priority: "Urgent", status: "Pending" },
+    { id: "T-106", title: "Coordinate legal-aid referral", caseId: "V1008", owner: "Riya Sen", due: "2026-12-12", priority: "Normal", status: "Pending" },
+    { id: "T-107", title: "Update intervention outcome", caseId: "V1011", owner: counsellorName, due: "2026-11-29", priority: "High", status: "Pending" },
+  ]);
+  const [districtMetric, setDistrictMetric] = useState("caseload");
+  const [coverageDistrict, setCoverageDistrict] = useState(assignedDistrict);
+  const [calendarView, setCalendarView] = useState("week");
+
+  const appointments = [
+    { id: "A-201", date: "2026-12-08", time: "10:30", person: "Victim V1001", type: "Follow-up", status: "Confirmed" },
+    { id: "A-202", date: "2026-12-09", time: "12:00", person: "Victim V1002", type: "Initial counselling", status: "Pending confirmation" },
+    { id: "A-203", date: "2026-12-11", time: "15:00", person: "Victim V1008", type: "Progress review", status: "Confirmed" },
+    { id: "A-204", date: "2026-12-16", time: "11:30", person: "Victim V1011", type: "Follow-up", status: "Confirmed" },
+  ];
+  const activities = [
+    { date: "2026-12-08", time: "09:45", text: "High-priority alert acknowledged", detail: "Case V1001" },
+    { date: "2026-12-07", time: "16:20", text: "Counselling follow-up completed", detail: "Case V0998" },
+    { date: "2026-12-06", time: "13:10", text: "Legal-aid referral updated", detail: "Case V1008" },
+    { date: "2026-12-04", time: "11:05", text: "New wellbeing review recorded", detail: "Case V1011" },
+  ];
+  const districtRows = [
+    { name: "Kolkata", caseload: 142, followups: 86, coverage: 82 },
+    { name: "Howrah", caseload: 118, followups: 78, coverage: 67 },
+    { name: "North 24 Parganas", caseload: 164, followups: 73, coverage: 61 },
+    { name: "South 24 Parganas", caseload: 131, followups: 69, coverage: 54 },
+    { name: "Hooghly", caseload: 97, followups: 91, coverage: 73 },
+  ];
+  const coverageByDistrict = {
+    "Kolkata": { counselling: 88, legal: 82, medical: 76, protection: 71, relocation: 64, centres: 18 },
+    "Howrah": { counselling: 72, legal: 67, medical: 61, protection: 58, relocation: 49, centres: 12 },
+    "North 24 Parganas": { counselling: 68, legal: 61, medical: 59, protection: 55, relocation: 46, centres: 15 },
+    "South 24 Parganas": { counselling: 59, legal: 54, medical: 51, protection: 48, relocation: 42, centres: 11 },
+    "Hooghly": { counselling: 78, legal: 73, medical: 70, protection: 66, relocation: 57, centres: 10 },
+  };
+  const inRange = (date) => date >= startDate && date <= endDate;
+  const visibleTasks = tasks.filter((task) => inRange(task.due));
+  const visibleAppointments = appointments.filter((appointment) => inRange(appointment.date));
+  const visibleActivities = activities.filter((activity) => inRange(activity.date));
+  const coverage = coverageByDistrict[coverageDistrict] || coverageByDistrict[assignedDistrict] || coverageByDistrict.Kolkata;
+  const metricLabel = districtMetric === "caseload" ? "Active caseload" : districtMetric === "followups" ? "Follow-up completion" : "Service coverage";
+  const metricValue = (row) => row[districtMetric];
+
+  const completeTask = (taskId) => {
+    setTasks((current) => current.map((task) => task.id === taskId ? { ...task, status: "Completed" } : task));
+  };
+
+  return (
+    <section className="counsellor-operations">
+      <div className="operations-heading">
+        <div>
+          <span className="operations-eyebrow">COUNSELLOR WORKSPACE</span>
+          <h2>Workload & daily operations</h2>
+          <p>Manage follow-ups, appointments and district service activity from one place.</p>
+        </div>
+        <div className="operations-date-filters">
+          <label>From <input type="date" value={startDate} max={endDate} onChange={(event) => setStartDate(event.target.value)} /></label>
+          <label>To <input type="date" value={endDate} min={startDate} onChange={(event) => setEndDate(event.target.value)} /></label>
+          <button type="button" onClick={() => { setStartDate("2026-12-01"); setEndDate("2026-12-31"); }}>This month</button>
+        </div>
+      </div>
+
+      <div className="operations-workload-grid">
+        <article className="operations-card workload-card">
+          <div className="operations-card-heading"><div><span className="operations-eyebrow">TEAM CAPACITY</span><h3>Counsellor workload</h3></div><Users size={20} /></div>
+          {[
+            { name: counsellorName, active: 24, capacity: 30, pending: 7 },
+            { name: "Riya Sen", active: 19, capacity: 25, pending: 4 },
+            { name: "Arjun Das", active: 27, capacity: 30, pending: 9 },
+          ].map((person) => (
+            <div className="workload-person" key={person.name}>
+              <div className="workload-person-meta"><strong>{person.name}</strong><span>{person.active}/{person.capacity} active cases · {person.pending} pending</span></div>
+              <div className="workload-track"><span style={{ width: `${Math.min(100, person.active / person.capacity * 100)}%` }} /></div>
+            </div>
+          ))}
+          <small className="operations-note">Illustrative dashboard data. Workload is a planning indicator, not a staff-performance score.</small>
+        </article>
+
+        <article className="operations-card tasks-card">
+          <div className="operations-card-heading"><div><span className="operations-eyebrow">ACTION REQUIRED</span><h3>Pending tasks <b>{tasks.filter((task) => task.status === "Pending").length}</b></h3></div><ClipboardCheck size={20} /></div>
+          <div className="operations-task-list">
+            {visibleTasks.map((task) => (
+              <div className={`operations-task ${task.status === "Completed" ? "completed" : ""}`} key={task.id}>
+                <div><strong>{task.title}</strong><span>{task.caseId} · Due {task.due} · {task.owner}</span><em className={`task-priority ${task.priority.toLowerCase()}`}>{task.priority}</em></div>
+                {task.status === "Pending" ? <button type="button" onClick={() => completeTask(task.id)}>Mark done</button> : <span className="task-done">Completed</span>}
+              </div>
+            ))}
+            {visibleTasks.length === 0 && <p className="operations-empty">No tasks due in this date range.</p>}
+          </div>
+        </article>
+      </div>
+
+      <div className="operations-two-column">
+        <article className="operations-card">
+          <div className="operations-card-heading"><div><span className="operations-eyebrow">SCHEDULING</span><h3>Counselling appointments</h3></div><CalendarDays size={20} /></div>
+          <div className="calendar-view-switch">
+            {["day", "week", "month"].map((view) => <button key={view} type="button" className={calendarView === view ? "active" : ""} onClick={() => setCalendarView(view)}>{view}</button>)}
+          </div>
+          <div className="appointment-list">
+            {visibleAppointments.map((appointment) => (
+              <div className="appointment-row" key={appointment.id}>
+                <div className="appointment-date"><strong>{new Date(`${appointment.date}T00:00:00`).toLocaleDateString("en-IN", { day: "2-digit" })}</strong><span>{new Date(`${appointment.date}T00:00:00`).toLocaleDateString("en-IN", { month: "short" })}</span></div>
+                <div className="appointment-info"><strong>{appointment.person}</strong><span>{appointment.type} · {appointment.time}</span></div>
+                <em>{appointment.status}</em>
+              </div>
+            ))}
+            {visibleAppointments.length === 0 && <p className="operations-empty">No appointments in this date range.</p>}
+          </div>
+          <small className="operations-note">{calendarView[0].toUpperCase() + calendarView.slice(1)} agenda · Sample schedule. Appointment creation and rescheduling require a connected scheduling API.</small>
+        </article>
+
+        <article className="operations-card">
+          <div className="operations-card-heading"><div><span className="operations-eyebrow">AUDIT & UPDATES</span><h3>Recent activity</h3></div><Activity size={20} /></div>
+          <div className="activity-list">
+            {visibleActivities.map((activity, index) => (
+              <div className="activity-row" key={`${activity.date}-${index}`}>
+                <span className="activity-dot" />
+                <div><strong>{activity.text}</strong><span>{activity.detail} · {activity.date} at {activity.time}</span></div>
+              </div>
+            ))}
+            {visibleActivities.length === 0 && <p className="operations-empty">No activity in this date range.</p>}
+          </div>
+        </article>
+      </div>
+
+      <div className="operations-two-column">
+        <article className="operations-card district-comparison-card">
+          <div className="operations-card-heading"><div><span className="operations-eyebrow">DISTRICT PERFORMANCE</span><h3>District comparison</h3></div><TrendingUp size={20} /></div>
+          <label className="operations-select-label">Compare by <select value={districtMetric} onChange={(event) => setDistrictMetric(event.target.value)}><option value="caseload">Active caseload</option><option value="followups">Follow-up completion (%)</option><option value="coverage">Service coverage (%)</option></select></label>
+          <div className="district-comparison-list">
+            {districtRows.map((row) => <div className="district-comparison-row" key={row.name}><div><strong>{row.name}</strong><span>{metricValue(row)}{districtMetric === "caseload" ? " cases" : "%"}</span></div><div className="district-comparison-track"><span style={{ width: `${Math.max(2, metricValue(row) / Math.max(...districtRows.map(metricValue)) * 100)}%` }} /></div></div>)}
+          </div>
+          <small className="operations-note">District figures are illustrative sample values until connected to verified reporting data.</small>
+        </article>
+
+        <article className="operations-card service-coverage-card">
+          <div className="operations-card-heading"><div><span className="operations-eyebrow">SERVICE ACCESS</span><h3>District service coverage</h3></div><MapPin size={20} /></div>
+          <label className="operations-select-label">District <select value={coverageDistrict} onChange={(event) => setCoverageDistrict(event.target.value)}>{Object.keys(coverageByDistrict).map((districtName) => <option key={districtName} value={districtName}>{districtName}</option>)}</select></label>
+          <div className="coverage-summary"><strong>{coverage.centres}</strong><span>listed service centres</span></div>
+          {[
+            ["Counselling", coverage.counselling],
+            ["Legal aid", coverage.legal],
+            ["Medical support", coverage.medical],
+            ["Protection", coverage.protection],
+            ["Relocation", coverage.relocation],
+          ].map(([label, value]) => <div className="coverage-row" key={label}><div><span>{label}</span><strong>{value}%</strong></div><div className="coverage-track"><span style={{ width: `${value}%` }} /></div></div>)}
+          <small className="operations-note">Illustrative coverage indicators, not live verified service availability. Map view above shows district boundaries and risk distribution.</small>
+        </article>
+      </div>
+    </section>
+  );
+}
 
 function SummaryCard({
   icon,
