@@ -1,5 +1,5 @@
 import { ArrowLeft, LogIn, ShieldCheck, UserRound, Mail } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import { useAuth } from "../auth/AuthContext";
 import nirbhaymindLogo from "../assets/nirbhaymind_logo.jpg";
@@ -8,6 +8,7 @@ function Login({ onBack, onLogin, loading: parentLoading, error: parentError, in
   const { t } = useI18n();
   const { signUp, resetPassword } = useAuth();
   const [mode, setMode] = useState(initialMode);
+  useEffect(() => { setMode(initialMode); }, [initialMode]);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
