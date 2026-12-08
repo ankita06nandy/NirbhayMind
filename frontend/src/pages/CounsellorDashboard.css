@@ -5385,3 +5385,350 @@
   }
 
 }
+
+/* =====================================================
+   COUNSELLOR OPERATIONS WORKSPACE
+===================================================== */
+.counsellor-operations {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0;
+}
+.operations-heading,
+.operations-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.operations-heading {
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border: 1px solid #eadbd2;
+  border-radius: 16px;
+  background: #fffaf4;
+}
+.operations-heading h2 {
+  margin: 3px 0 5px;
+  color: #4b2635;
+  font-size: 21px;
+}
+.operations-heading p,
+.operations-note {
+  color: #88777a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.operations-heading p { margin: 0; }
+.operations-eyebrow {
+  color: #9b6570;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.operations-date-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.operations-date-filters label,
+.operations-select-label {
+  display: grid;
+  gap: 5px;
+  color: #78676b;
+  font-size: 11px;
+  font-weight: 700;
+}
+.operations-date-filters input,
+.operations-select-label select {
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #e5d5cc;
+  border-radius: 9px;
+  background: #fffdf9;
+  color: #4b2635;
+  font: inherit;
+}
+.operations-date-filters button,
+.operations-task button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #8b3547;
+  border-radius: 9px;
+  background: #8b3547;
+  color: #fff9ec;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.operations-workload-grid,
+.operations-two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.operations-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #eadbd2;
+  border-radius: 16px;
+  background: #fffaf4;
+  box-shadow: 0 5px 18px rgba(75, 38, 53, .035);
+}
+.operations-card-heading {
+  align-items: center;
+  margin-bottom: 17px;
+  color: #8b3547;
+}
+.operations-card-heading h3 {
+  margin: 4px 0 0;
+  color: #4b2635;
+  font-size: 16px;
+}
+.operations-card-heading h3 b {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 5px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f5e7a8;
+  color: #4b2635;
+  font-size: 11px;
+}
+.workload-person { margin: 15px 0; }
+.workload-person-meta,
+.district-comparison-row > div:first-child,
+.coverage-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.workload-person-meta strong,
+.district-comparison-row strong {
+  color: #4b2635;
+  font-size: 12px;
+}
+.workload-person-meta span,
+.district-comparison-row span {
+  color: #8b7a7d;
+  font-size: 10px;
+}
+.workload-track,
+.district-comparison-track,
+.coverage-track {
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #f0e5dc;
+}
+.workload-track span,
+.district-comparison-track span,
+.coverage-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e99a68, #8b3547);
+}
+.operations-note { display: block; margin-top: 13px; }
+.operations-task-list,
+.appointment-list,
+.activity-list,
+.district-comparison-list { display: grid; gap: 10px; }
+.operations-task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f0e4dc;
+}
+.operations-task:last-child { border-bottom: 0; }
+.operations-task > div,
+.appointment-info,
+.activity-row > div { display: grid; gap: 4px; min-width: 0; }
+.operations-task strong,
+.appointment-info strong,
+.activity-row strong { color: #4b2635; font-size: 11px; }
+.operations-task span,
+.appointment-info span,
+.activity-row span { color: #8b7a7d; font-size: 10px; }
+.operations-task em {
+  width: fit-content;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+}
+.task-priority.urgent { color: #a52e3d; }
+.task-priority.high { color: #b66a36; }
+.task-priority.normal { color: #8a777b; }
+.operations-task.completed strong { text-decoration: line-through; opacity: .65; }
+.operations-task button { min-height: 30px; padding: 5px 9px; white-space: nowrap; }
+.task-done { color: #477a59 !important; font-weight: 700; }
+.operations-empty { color: #8b7a7d; font-size: 11px; }
+.calendar-view-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f5eae2;
+  margin-bottom: 12px;
+}
+.calendar-view-switch button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #806d72;
+  text-transform: capitalize;
+  font-size: 10px;
+  cursor: pointer;
+}
+.calendar-view-switch button.active { background: #8b3547; color: #fff9ec; }
+.appointment-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0e4dc;
+}
+.appointment-date {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border-radius: 9px;
+  background: #f5e7a8;
+  color: #4b2635;
+}
+.appointment-date strong { font-size: 15px; }
+.appointment-date span { font-size: 9px; text-transform: uppercase; }
+.appointment-row > em {
+  color: #8b3547;
+  font-size: 9px;
+  font-style: normal;
+  text-align: right;
+}
+.activity-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f0e4dc;
+}
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #e99a68;
+  box-shadow: 0 0 0 4px #f8eee5;
+}
+.operations-select-label { margin: 0 0 13px; }
+.operations-select-label select { width: 100%; }
+.district-comparison-row { margin: 10px 0; }
+.coverage-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 15px;
+  color: #8b7a7d;
+  font-size: 11px;
+}
+.coverage-summary strong { color: #8b3547; font-size: 25px; }
+.coverage-row { margin: 11px 0; }
+.coverage-row span { color: #6f6063; font-size: 11px; }
+.coverage-row strong { color: #4b2635; font-size: 11px; }
+.coverage-track span { background: linear-gradient(90deg, #f5e7a8, #e99a68, #8b3547); }
+
+.district-map-layer-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 0 0 15px;
+}
+.district-map-layer-controls button {
+  padding: 8px 6px;
+  border: 1px solid #e7d7ce;
+  border-radius: 8px;
+  background: #fffdf9;
+  color: #78676b;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.district-map-layer-controls button.active {
+  border-color: #8b3547;
+  background: #8b3547;
+  color: #fff9ec;
+}
+.district-map-layer-controls button:focus-visible,
+.operations-card button:focus-visible,
+.operations-date-filters input:focus-visible,
+.operations-select-label select:focus-visible {
+  outline: 2px solid #e99a68;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .operations-workload-grid,
+  .operations-two-column { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .operations-heading { padding: 16px; }
+  .operations-date-filters { width: 100%; }
+  .operations-date-filters label { flex: 1; min-width: 120px; }
+  .operations-date-filters input { width: 100%; min-width: 0; }
+  .operations-card { padding: 15px; }
+  .operations-task { align-items: flex-start; flex-direction: column; }
+  .operations-task button { align-self: flex-start; }
+  .appointment-row { grid-template-columns: 38px minmax(0, 1fr); }
+  .appointment-row > em { grid-column: 2; text-align: left; }
+}
+
+/* Dark theme support */
+[data-theme="dark"] .operations-heading,
+[data-theme="dark"] .operations-card {
+  background: #302832;
+  border-color: #51404a;
+}
+[data-theme="dark"] .operations-heading h2,
+[data-theme="dark"] .operations-card-heading h3,
+[data-theme="dark"] .workload-person-meta strong,
+[data-theme="dark"] .operations-task strong,
+[data-theme="dark"] .appointment-info strong,
+[data-theme="dark"] .activity-row strong,
+[data-theme="dark"] .district-comparison-row strong,
+[data-theme="dark"] .coverage-row strong {
+  color: #f8e9df;
+}
+[data-theme="dark"] .operations-heading p,
+[data-theme="dark"] .operations-note,
+[data-theme="dark"] .workload-person-meta span,
+[data-theme="dark"] .operations-task span,
+[data-theme="dark"] .appointment-info span,
+[data-theme="dark"] .activity-row span,
+[data-theme="dark"] .district-comparison-row span,
+[data-theme="dark"] .coverage-row span {
+  color: #c1adb4;
+}
+[data-theme="dark"] .operations-date-filters input,
+[data-theme="dark"] .operations-select-label select,
+[data-theme="dark"] .district-map-layer-controls button {
+  background: #3b3039;
+  border-color: #62505a;
+  color: #f8e9df;
+}
+[data-theme="dark"] .workload-track,
+[data-theme="dark"] .district-comparison-track,
+[data-theme="dark"] .coverage-track { background: #51404a; }
+[data-theme="dark"] .operations-task,
+[data-theme="dark"] .appointment-row,
+[data-theme="dark"] .activity-row { border-color: #51404a; }
+[data-theme="dark"] .calendar-view-switch { background: #493842; }
+[data-theme="dark"] .calendar-view-switch button { color: #e2cbd3; }
+[data-theme="dark"] .appointment-date { background: #655536; color: #fff3cf; }
