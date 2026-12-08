@@ -1598,17 +1598,9 @@ function DistrictRiskOverview({
         {/* LEGEND */}
 
         <div className="district-risk-legend">
-
           <div className="district-risk-legend-title">
-
-            <span>
-              Map layer
-            </span>
-
-            <small>
-              {state}
-            </small>
-
+            <span>Map layer</span>
+            <small>{state}</small>
           </div>
 
           <div className="district-map-layer-controls" role="group" aria-label="District map layer">
@@ -1622,113 +1614,33 @@ function DistrictRiskOverview({
               <DistrictRiskLegendItem label="Medium coverage (60–74%)" color="#D9825B" count={stateDistrictFeatures.filter((feature) => { const value = getDistrictCoveragePercent(getDistrictFeatureName(feature.properties)); return value !== null && value >= 60 && value < 75; }).length} />
               <DistrictRiskLegendItem label="Lower coverage (<60%)" color="#E8C9A7" count={stateDistrictFeatures.filter((feature) => { const value = getDistrictCoveragePercent(getDistrictFeatureName(feature.properties)); return value !== null && value < 60; }).length} />
               <DistrictRiskLegendItem label="No coverage data" color="#EDE4DF" count={stateDistrictFeatures.filter((feature) => getDistrictCoveragePercent(getDistrictFeatureName(feature.properties)) === null).length} />
+              <div className="district-risk-selected">
+                <span>Selected district coverage</span>
+                <strong>{district}</strong>
+                <div>
+                  <span className="district-selected-dot" style={{ background: getDistrictCoverageColor(getDistrictCoveragePercent(district)) }} />
+                  {getDistrictCoveragePercent(district) === null ? "No coverage data" : `${getDistrictCoveragePercent(district)}% coverage`}
+                </div>
+              </div>
               <small className="operations-note">Coverage values are illustrative demo data, not verified service availability.</small>
             </>
           ) : (
-
-
-          <DistrictRiskLegendItem
-            label="High Risk"
-            color="#7A2638"
-            count={getDistrictRiskCount(
-              state,
-              "High Risk",
-              stateDistrictFeatures,
-              districtRiskData
-            )}
-          />
-
-
-          <DistrictRiskLegendItem
-            label="Medium Risk"
-            color="#D99A73"
-            count={getDistrictRiskCount(
-              state,
-              "Moderate Risk",
-              stateDistrictFeatures,
-              districtRiskData
-            )}
-          />
-
-
-          <DistrictRiskLegendItem
-            label="Low Risk"
-            color="#C9A0A7"
-            count={getDistrictRiskCount(
-              state,
-              "Low Risk",
-              stateDistrictFeatures,
-              districtRiskData
-            )}
-          />
-
-
-          <DistrictRiskLegendItem
-            label="No Data"
-            color="#EDE4DF"
-            count={getDistrictRiskCount(
-              state,
-              "No Data",
-              stateDistrictFeatures,
-              districtRiskData
-            )}
-          />
-
-
-          <div className="district-risk-legend-divider" />
-
-
-          <div className="district-risk-selected">
-
-            <span>
-              Your district
-            </span>
-
-            <strong>
-              {district}
-            </strong>
-
-            <div>
-
-              <span
-                className="district-selected-dot"
-                style={{
-                  background:
-                    getDistrictRiskColor(
-                      getDistrictRisk(
-                        district,
-                        state,
-                        districtRiskData
-                      )
-                    ),
-                }}
-              />
-
-              {
-                getDistrictRisk(
-                  district,
-                  state,
-                  districtRiskData
-                )
-              }
-
-            </div>
-
+            <>
+              <DistrictRiskLegendItem label="High Risk" color="#7A2638" count={getDistrictRiskCount(state, "High Risk", stateDistrictFeatures, districtRiskData)} />
+              <DistrictRiskLegendItem label="Medium Risk" color="#D99A73" count={getDistrictRiskCount(state, "Moderate Risk", stateDistrictFeatures, districtRiskData)} />
+              <DistrictRiskLegendItem label="Low Risk" color="#C9A0A7" count={getDistrictRiskCount(state, "Low Risk", stateDistrictFeatures, districtRiskData)} />
+              <DistrictRiskLegendItem label="No Data" color="#EDE4DF" count={getDistrictRiskCount(state, "No Data", stateDistrictFeatures, districtRiskData)} />
+              <div className="district-risk-legend-divider" />
+              <div className="district-risk-selected">
+                <span>Your district</span>
+                <strong>{district}</strong>
+                <div>
+                  <span className="district-selected-dot" style={{ background: getDistrictRiskColor(getDistrictRisk(district, state, districtRiskData)) }} />
+                  {getDistrictRisk(district, state, districtRiskData)}
+                </div>
+              </div>
+            </>
           )}
-
-          <div className="district-risk-selected">
-            <span>{districtMapLayer === "coverage" ? "Selected district coverage" : "Your district"}</span>
-            <strong>{district}</strong>
-            <div>
-              <span className="district-selected-dot" style={{ background: districtMapLayer === "coverage" ? getDistrictCoverageColor(getDistrictCoveragePercent(district)) : getDistrictRiskColor(getDistrictRisk(district, state, districtRiskData)) }} />
-              {districtMapLayer === "coverage"
-                ? (getDistrictCoveragePercent(district) === null ? "No coverage data" : `${getDistrictCoveragePercent(district)}% coverage`)
-                : getDistrictRisk(district, state, districtRiskData)}
-            </div>
-          </div>
-
-          )}
-
         </div>
 
       </div>
