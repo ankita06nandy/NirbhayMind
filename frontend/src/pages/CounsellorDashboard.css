@@ -5732,3 +5732,134 @@
 [data-theme="dark"] .calendar-view-switch { background: #493842; }
 [data-theme="dark"] .calendar-view-switch button { color: #e2cbd3; }
 [data-theme="dark"] .appointment-date { background: #655536; color: #fff3cf; }
+
+
+/* Counsellor profile, settings and sidebar appearance control */
+.sidebar-theme-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  margin: 0 0 9px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 11px;
+  background: rgba(255,255,255,.09);
+  color: #fff4ed;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-theme-toggle:hover { background: rgba(255,255,255,.16); }
+.sidebar-theme-state {
+  margin-left: auto;
+  color: #f4e7a1;
+  font-size: 11px;
+  font-weight: 750;
+}
+.counsellor-account-page { max-width: 1180px; }
+.counsellor-account-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 26px;
+  margin-bottom: 22px;
+}
+.counsellor-account-avatar {
+  width: 66px;
+  height: 66px;
+  flex: 0 0 66px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #f4e7a1;
+  color: #7a2638;
+}
+.counsellor-account-hero h2 { margin: 5px 0; color: #4f1723; font-size: 22px; }
+.counsellor-account-hero p { margin: 0; color: #81766e; font-size: 13px; }
+.counsellor-account-status {
+  margin-left: auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #eaf2e5;
+  color: #466b45;
+  font-size: 12px;
+  font-weight: 700;
+}
+.counsellor-account-details, .counsellor-settings-card { padding: 24px; margin-bottom: 20px; }
+.counsellor-account-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.counsellor-account-detail-grid > div {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #eee5da;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+.counsellor-account-detail-grid span,
+.counsellor-account-detail-grid strong { display: block; overflow-wrap: anywhere; }
+.counsellor-account-detail-grid span { margin-bottom: 7px; color: #8b8178; font-size: 11px; }
+.counsellor-account-detail-grid strong { color: #4f1723; font-size: 14px; }
+.counsellor-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid #eee5da;
+}
+.counsellor-setting-row > div strong,
+.counsellor-setting-row > div span { display: block; }
+.counsellor-setting-row > div strong { color: #4f1723; font-size: 14px; }
+.counsellor-setting-row > div span { margin-top: 5px; color: #8b8178; font-size: 12px; }
+.counsellor-setting-action {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #7a2638;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+.counsellor-setting-switch {
+  width: 48px;
+  height: 27px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #c8c0b8;
+  cursor: pointer;
+}
+.counsellor-setting-switch span {
+  display: block;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .2s ease;
+}
+.counsellor-setting-switch.active { background: #7a2638; }
+.counsellor-setting-switch.active span { transform: translateX(21px); }
+[data-theme="dark"] .counsellor-account-hero h2,
+[data-theme="dark"] .counsellor-account-detail-grid strong,
+[data-theme="dark"] .counsellor-setting-row > div strong { color: #f0d8d2; }
+[data-theme="dark"] .counsellor-account-hero p,
+[data-theme="dark"] .counsellor-setting-row > div span { color: #c4b9b5; }
+[data-theme="dark"] .counsellor-account-detail-grid > div { background: #1d1b20; border-color: #494149; }
+[data-theme="dark"] .counsellor-account-status { background: #304638; color: #cce5ce; }
+[data-theme="dark"] .counsellor-setting-row { border-color: #494149; }
+@media (max-width: 760px) {
+  .counsellor-account-hero { align-items: flex-start; flex-wrap: wrap; padding: 19px; }
+  .counsellor-account-status { margin-left: 84px; }
+  .counsellor-account-detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 480px) {
+  .counsellor-account-detail-grid { grid-template-columns: 1fr; }
+  .counsellor-setting-row { align-items: flex-start; }
+}
