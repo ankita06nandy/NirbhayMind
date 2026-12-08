@@ -6,11 +6,13 @@ import App from "./App.jsx";
 import { I18nProvider } from "./i18n.jsx";
 import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute, PublicOnlyRoute } from "./auth/ProtectedRoute";
+import ResetPassword from "./auth/ResetPassword";
 
 function RoutedApp() {
   return (
     <Routes>
       <Route path="/" element={<App />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/login" element={<PublicOnlyRoute><App /></PublicOnlyRoute>} />
       <Route path="/register" element={<PublicOnlyRoute><App /></PublicOnlyRoute>} />
       <Route path="/victim/*" element={<ProtectedRoute allowedRoles={["victim"]}><App /></ProtectedRoute>} />
