@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useAuth } from "./AuthContext";
-import { supabase } from "../lib/supabase";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 
