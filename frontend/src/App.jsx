@@ -173,17 +173,16 @@ function App() {
     return <main className="app"><p>Loading counsellor dashboard...</p></main>;
   }
   return (
-  <>
-    <ThemeToggle theme={theme} onToggle={toggleTheme} className="theme-toggle-floating" />
     <CounsellorDashboard
       data={counsellorDashboard.data}
       profile={counsellorDashboard.profile}
       searchItems={counsellorDashboard.searchItems}
       stateRiskData={counsellorDashboard.stateRiskData}
       districtRiskData={counsellorDashboard.districtRiskData}
+      theme={theme}
+      onToggleTheme={toggleTheme}
       onLogout={handleLogout}
     />
-  </>
   );
 }
   if (!authenticatedVictimId) {
