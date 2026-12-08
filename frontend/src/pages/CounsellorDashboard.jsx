@@ -15,6 +15,8 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Moon,
+  Sun,
   Search,
   Settings,
   ShieldAlert,
@@ -1724,6 +1726,8 @@ function CounsellorDashboard({
   searchItems,
   stateRiskData: dashboardStateRiskData,
   districtRiskData,
+  theme = "light",
+  onToggleTheme,
 }) {
   const [stateMapLayer, setStateMapLayer] = useState("high");
   const [sidebarOpen, setSidebarOpen] =
@@ -1740,6 +1744,7 @@ function CounsellorDashboard({
 
   const [searchQuery, setSearchQuery] =
     useState("");
+  const [accountNotifications, setAccountNotifications] = useState(true);
 
 
   const data =
@@ -2187,6 +2192,24 @@ function CounsellorDashboard({
 
           </button>
 
+          <button
+            type="button"
+            className={activeSection === "profile" ? "active" : ""}
+            onClick={() => handleNavigation("profile")}
+          >
+            <UserRound size={19} />
+            <span>My Profile</span>
+          </button>
+
+          <button
+            type="button"
+            className={activeSection === "settings" ? "active" : ""}
+            onClick={() => handleNavigation("settings")}
+          >
+            <Settings size={19} />
+            <span>Account Settings</span>
+          </button>
+
         </nav>
 
 
@@ -2208,6 +2231,18 @@ function CounsellorDashboard({
 
           </div>
 
+
+          <button
+            type="button"
+            className="sidebar-theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={theme === "dark"}
+          >
+            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+            <span className="sidebar-theme-state">{theme === "dark" ? "On" : "Off"}</span>
+          </button>
 
           <button
             type="button"
@@ -2911,11 +2946,7 @@ function CounsellorDashboard({
                   <button
                     type="button"
                     className="profile-dropdown-item"
-                    onClick={() =>
-                      setProfileOpen(
-                        false
-                      )
-                    }
+                    onClick={() => handleNavigation("profile")}
                     role="menuitem"
                   >
 
@@ -2950,11 +2981,7 @@ function CounsellorDashboard({
                   <button
                     type="button"
                     className="profile-dropdown-item"
-                    onClick={() =>
-                      setProfileOpen(
-                        false
-                      )
-                    }
+                    onClick={() => handleNavigation("settings")}
                     role="menuitem"
                   >
 
@@ -3029,6 +3056,82 @@ function CounsellorDashboard({
 
         </header>
 
+
+        {activeSection === "profile" && (
+          <div className="dashboard-content counsellor-account-page">
+            <section className="dashboard-heading">
+              <div>
+                <p className="eyebrow">COUNSELLOR ACCOUNT</p>
+                <h1>My Profile</h1>
+                <p>Review your counsellor identity and assigned service area.</p>
+              </div>
+              <div className="date-display"><UserRound size={17} /> Profile overview</div>
+            </section>
+
+            <section className="counsellor-account-hero dashboard-card">
+              <div className="counsellor-account-avatar"><UserRound size={30} /></div>
+              <div>
+                <span className="operations-eyebrow">REGISTERED COUNSELLOR</span>
+                <h2>{counsellorName}</h2>
+                <p>{profile?.email || profile?.email_address || "Email not provided in account profile"}</p>
+              </div>
+              <span className="counsellor-account-status">Active session</span>
+            </section>
+
+            <section className="dashboard-card counsellor-account-details">
+              <div className="card-title-row"><div><h3>Professional information</h3><p>Account details supplied by the counsellor portal</p></div><ShieldAlert size={20} /></div>
+              <div className="counsellor-account-detail-grid">
+                <div><span>Full name</span><strong>{counsellorName}</strong></div>
+                <div><span>Counsellor ID</span><strong>{profile?.counsellor_id || profile?.counsellorId || profile?.id || "Not available"}</strong></div>
+                <div><span>Role</span><strong>{profile?.role || "Counsellor"}</strong></div>
+                <div><span>Assigned district</span><strong>{assignedDistrict}</strong></div>
+                <div><span>State</span><strong>{assignedState}</strong></div>
+                <div><span>Registered victims in district</span><strong>{data.total_registered_victims}</strong></div>
+              </div>
+              <small className="operations-note">Profile fields are read-only here. Contact your portal administrator to correct official account or assignment details.</small>
+            </section>
+          </div>
+        )}
+
+        {activeSection === "settings" && (
+          <div className="dashboard-content counsellor-account-page">
+            <section className="dashboard-heading">
+              <div>
+                <p className="eyebrow">PREFERENCES & SECURITY</p>
+                <h1>Account Settings</h1>
+                <p>Manage the appearance and local notification preference for this session.</p>
+              </div>
+              <div className="date-display"><Settings size={17} /> Account preferences</div>
+            </section>
+
+            <section className="dashboard-card counsellor-settings-card">
+              <div className="card-title-row"><div><h3>Appearance</h3><p>Choose the dashboard theme you prefer</p></div>{theme === "dark" ? <Moon size={20} /> : <Sun size={20} />}</div>
+              <div className="counsellor-setting-row">
+                <div><strong>{theme === "dark" ? "Dark mode" : "Light mode"}</strong><span>Your theme choice is saved on this device.</span></div>
+                <button type="button" className="counsellor-setting-action" onClick={onToggleTheme}>{theme === "dark" ? "Switch to light" : "Switch to dark"}</button>
+              </div>
+            </section>
+
+            <section className="dashboard-card counsellor-settings-card">
+              <div className="card-title-row"><div><h3>Notifications</h3><p>Control the notification preference shown in this dashboard</p></div><Bell size={20} /></div>
+              <div className="counsellor-setting-row">
+                <div><strong>Dashboard notifications</strong><span>{accountNotifications ? "Enabled for this session" : "Muted in this session"}</span></div>
+                <button type="button" className={`counsellor-setting-switch ${accountNotifications ? "active" : ""}`} role="switch" aria-checked={accountNotifications} onClick={() => setAccountNotifications((value) => !value)}><span /></button>
+              </div>
+              <small className="operations-note">This is a local interface preference only; it does not change server-side alerts or email/SMS delivery.</small>
+            </section>
+
+            <section className="dashboard-card counsellor-settings-card">
+              <div className="card-title-row"><div><h3>Account security</h3><p>Session and access information</p></div><ShieldAlert size={20} /></div>
+              <div className="counsellor-account-detail-grid">
+                <div><span>Portal role</span><strong>Counsellor</strong></div>
+                <div><span>Session status</span><strong>Signed in</strong></div>
+                <div><span>Access scope</span><strong>{assignedDistrict}, {assignedState}</strong></div>
+              </div>
+              <small className="operations-note">Password changes, multi-factor authentication and session revocation are not available in the current backend.</small>
+            </section>
+          </div>
+        )}
 
         {/* =====================================================
             DASHBOARD
