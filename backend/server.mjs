@@ -654,40 +654,12 @@ app.post("/api/auth/link-victim", requireSupabaseUser, requireRole("victim"), as
   }
 });
 
-app.post("/api/auth/login", async (request, response, next) => {
-  try {
-    await refreshDatasetIfStale();
-  const victimId = String(request.body.victimId || "").trim();
-  const caseId = String(request.body.caseId || "").trim();
-  const victim = getVictim(victimId);
-
-  if (!victim || victim.caseId !== caseId) {
-    return response.status(401).json({ error: "Invalid victim ID or case ID" });
-  }
-
-  response.json({ victimId: victim.victimId });
-  } catch (error) {
-    next(error);
-  }
+app.post("/api/auth/login", (_request, response) => {
+  response.status(410).json({ error: "Legacy ID login is retired. Use Supabase email/password authentication." });
 });
 
-app.post("/api/auth/counsellor-login", async (request, response, next) => {
-  try {
-    await refreshCounsellorDatasetIfStale();
-    const counsellorId = String(request.body.counsellorId || "").trim();
-    const counsellor = counsellorDataset.find(
-      (row) =>
-        row.counsellor_id.trim().toLowerCase() ===
-        counsellorId.toLowerCase()
-    );
-
-    if (!counsellor) {
-      return response.status(401).json({ error: "Invalid counsellor ID" });
-    }
-    return response.json({ counsellorId: counsellor.counsellor_id });
-  } catch (error) {
-    next(error);
-  }
+app.post("/api/auth/counsellor-login", (_request, response) => {
+  response.status(410).json({ error: "Legacy counsellor ID login is retired. Use an administrator-provisioned Supabase account." });
 });
 
 app.get("/api/v1/counsellors/:counsellorId/dashboard", requireSupabaseUser, requireRole("counsellor"), async (request, response, next) => {
