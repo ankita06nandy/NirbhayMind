@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
 export default function ResetPassword() {
-  const { user, profile, loading, profileLoading, updatePassword } = useAuth();
+  const { user, loading, profileLoading, updatePassword } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
