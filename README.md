@@ -539,18 +539,11 @@ The proposal identifies the following feasibility considerations:
 
 # Future Scope
 
-The system can be extended through:
+NirbhayMind's next development phases are documented in the project roadmap.
 
-* Voice-based support in additional regional languages
-* Optional wearable or biometric integration with explicit consent
-* Personalised risk models adapted to individual baselines
-* Expansion to other victim-support schemes
-* Extension beyond the SC/ST Act
-* Long-term rehabilitation tracking
-* Longitudinal outcome analysis
-* Broader deployment across government support departments
+See **[ROADMAP.md](./ROADMAP.md)** for planned improvements across the victim application, counsellor dashboard, reports and analytics, risk alerts, interventions, case management, backend architecture, and advanced capabilities.
 
-These extensions are identified in the project's proposed future scope.
+The roadmap also defines the shared butter-yellow, sunset, and burgundy visual system for consistent light and dark themes.
 
 ---
 
