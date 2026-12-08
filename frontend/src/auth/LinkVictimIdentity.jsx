@@ -4,7 +4,7 @@ import { useAuth } from "./AuthContext";
 const API_URL = import.meta.env.VITE_API_URL || "";
 
 export default function LinkVictimIdentity({ onComplete }) {
-  const { session, profile, refreshProfile, signOut } = useAuth();
+  const { session, refreshProfile, signOut } = useAuth();
   const [victimId, setVictimId] = useState("");
   const [caseId, setCaseId] = useState("");
   const [busy, setBusy] = useState(false);
