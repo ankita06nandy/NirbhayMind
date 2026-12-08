@@ -3120,7 +3120,6 @@ function CounsellorDashboard({
 
             <CounsellorOperationsPanel
               assignedDistrict={assignedDistrict}
-              assignedState={assignedState}
               counsellorName={counsellorName}
             />
 
@@ -5508,7 +5507,6 @@ function CounsellorDashboard({
 
 function CounsellorOperationsPanel({
   assignedDistrict,
-  assignedState,
   counsellorName,
 }) {
   const [startDate, setStartDate] = useState("2026-12-08");
@@ -5554,7 +5552,7 @@ function CounsellorOperationsPanel({
   const calendarEndDate = calendarView === "day"
     ? startDate
     : calendarView === "week"
-      ? new Date(new Date(`${startDate}T00:00:00`).getTime() + 6 * 86400000).toISOString().slice(0, 10)
+      ? new Date(new Date(`${startDate}T00:00:00Z`).getTime() + 6 * 86400000).toISOString().slice(0, 10)
       : endDate;
   const visibleAppointments = appointments.filter((appointment) =>
     appointment.date >= startDate &&
