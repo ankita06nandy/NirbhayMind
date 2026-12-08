@@ -162,6 +162,28 @@ const demoDistrictWellbeingTrend = [
    Later this will come from backend API.
 ===================================================== */
 
+const demoDistrictServiceCoverage = {
+  "Kolkata": 82,
+  "Howrah": 67,
+  "North 24 Parganas": 61,
+  "South 24 Parganas": 54,
+  "Hooghly": 73,
+};
+
+function getDistrictCoveragePercent(districtName) {
+  const match = Object.entries(demoDistrictServiceCoverage).find(
+    ([name]) => normalizeDistrictName(name) === normalizeDistrictName(districtName)
+  );
+  return match ? match[1] : null;
+}
+
+function getDistrictCoverageColor(percentage) {
+  if (percentage === null) return "#EDE4DF";
+  if (percentage >= 75) return "#7A2638";
+  if (percentage >= 60) return "#D9825B";
+  return "#E8C9A7";
+}
+
 const demoDistrictRiskData = {
   /* -------------------------------
      WEST BENGAL
@@ -1266,6 +1288,7 @@ function DistrictRiskOverview({
 }) {
   const [hoveredDistrict, setHoveredDistrict] =
     useState(null);
+  const [districtMapLayer, setDistrictMapLayer] = useState("risk");
   const [districtGeoData, setDistrictGeoData] =
     useState(null);
   const [districtGeoError, setDistrictGeoError] =
@@ -1332,16 +1355,15 @@ function DistrictRiskOverview({
         <div>
 
           <span className="district-risk-eyebrow">
-            DISTRICT RISK MONITORING
+            DISTRICT SERVICE & RISK MONITORING
           </span>
 
           <h3>
-            District-wise Risk Overview
+            District Risk & Service Coverage Map
           </h3>
 
           <p>
-            Current wellbeing risk distribution
-            across districts in {state}.
+            Explore district-level risk distribution and illustrative service coverage across {state}.
           </p>
 
         </div>
@@ -1447,10 +1469,10 @@ function DistrictRiskOverview({
                       );
 
 
-                    const fillColor =
-                      getDistrictRiskColor(
-                        riskLevel
-                      );
+                    const coveragePercent = getDistrictCoveragePercent(districtName);
+                    const fillColor = districtMapLayer === "coverage"
+                      ? getDistrictCoverageColor(coveragePercent)
+                      : getDistrictRiskColor(riskLevel);
 
 
                     const isAssignedDistrict =
@@ -1472,7 +1494,9 @@ function DistrictRiskOverview({
                           geo
                         }
 
-                        title={`${districtName}: ${riskLevel}`}
+                        title={districtMapLayer === "coverage"
+                          ? `${districtName}: ${coveragePercent === null ? "No coverage data" : `${coveragePercent}% illustrative service coverage`}`
+                          : `${districtName}: ${riskLevel}`}
 
                         data-risk-level={
                           riskLevel
@@ -1535,13 +1559,11 @@ function DistrictRiskOverview({
               </strong>
 
               <span>
-                {
-                  getDistrictRisk(
-                    hoveredDistrict,
-                    state,
-                    districtRiskData
-                  )
-                }
+                {districtMapLayer === "coverage"
+                  ? (getDistrictCoveragePercent(hoveredDistrict) === null
+                    ? "No coverage data"
+                    : `${getDistrictCoveragePercent(hoveredDistrict)}% illustrative service coverage`)
+                  : getDistrictRisk(hoveredDistrict, state, districtRiskData)}
               </span>
 
             </div>
@@ -1580,7 +1602,7 @@ function DistrictRiskOverview({
           <div className="district-risk-legend-title">
 
             <span>
-              Risk level
+              Map layer
             </span>
 
             <small>
@@ -1588,6 +1610,21 @@ function DistrictRiskOverview({
             </small>
 
           </div>
+
+          <div className="district-map-layer-controls" role="group" aria-label="District map layer">
+            <button type="button" className={districtMapLayer === "risk" ? "active" : ""} aria-pressed={districtMapLayer === "risk"} onClick={() => setDistrictMapLayer("risk")}>Risk levels</button>
+            <button type="button" className={districtMapLayer === "coverage" ? "active" : ""} aria-pressed={districtMapLayer === "coverage"} onClick={() => setDistrictMapLayer("coverage")}>Service coverage</button>
+          </div>
+
+          {districtMapLayer === "coverage" ? (
+            <>
+              <DistrictRiskLegendItem label="High coverage (75%+)" color="#7A2638" count={stateDistrictFeatures.filter((feature) => (getDistrictCoveragePercent(getDistrictFeatureName(feature.properties)) ?? 0) >= 75).length} />
+              <DistrictRiskLegendItem label="Medium coverage (60–74%)" color="#D9825B" count={stateDistrictFeatures.filter((feature) => { const value = getDistrictCoveragePercent(getDistrictFeatureName(feature.properties)); return value !== null && value >= 60 && value < 75; }).length} />
+              <DistrictRiskLegendItem label="Lower coverage (<60%)" color="#E8C9A7" count={stateDistrictFeatures.filter((feature) => { const value = getDistrictCoveragePercent(getDistrictFeatureName(feature.properties)); return value !== null && value < 60; }).length} />
+              <DistrictRiskLegendItem label="No coverage data" color="#EDE4DF" count={stateDistrictFeatures.filter((feature) => getDistrictCoveragePercent(getDistrictFeatureName(feature.properties)) === null).length} />
+              <small className="operations-note">Coverage values are illustrative demo data, not verified service availability.</small>
+            </>
+          ) : (
 
 
           <DistrictRiskLegendItem
@@ -1677,7 +1714,20 @@ function DistrictRiskOverview({
 
             </div>
 
+          )}
+
+          <div className="district-risk-selected">
+            <span>{districtMapLayer === "coverage" ? "Selected district coverage" : "Your district"}</span>
+            <strong>{district}</strong>
+            <div>
+              <span className="district-selected-dot" style={{ background: districtMapLayer === "coverage" ? getDistrictCoverageColor(getDistrictCoveragePercent(district)) : getDistrictRiskColor(getDistrictRisk(district, state, districtRiskData)) }} />
+              {districtMapLayer === "coverage"
+                ? (getDistrictCoveragePercent(district) === null ? "No coverage data" : `${getDistrictCoveragePercent(district)}% coverage`)
+                : getDistrictRisk(district, state, districtRiskData)}
+            </div>
           </div>
+
+          )}
 
         </div>
 
