@@ -16,10 +16,10 @@ import {
 
 import nirbhaymindLogo from "../assets/nirbhaymind_logo.jpg";
 
-function Profile({ onBack, profile, language, onLanguageChange, onNavigate, onLogout }) {
+function Profile({ onBack, profile, language, onLanguageChange, onNavigate, onLogout, theme = "light", onToggleTheme }) {
   const { t } = useI18n();
   const [notifications, setNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const darkMode = theme === "dark";
   const [showLanguages, setShowLanguages] = useState(false);
 
   const languages = LANGUAGES;
@@ -274,9 +274,9 @@ function Profile({ onBack, profile, language, onLanguageChange, onNavigate, onLo
                   ? "profile-toggle active"
                   : "profile-toggle"
               }
-              onClick={() =>
-                setDarkMode(!darkMode)
-              }
+              onClick={onToggleTheme}
+              aria-label={darkMode ? t("Switch to light mode") : t("Switch to dark mode")}
+              aria-pressed={darkMode}
             >
               <span></span>
             </button>
