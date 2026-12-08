@@ -411,6 +411,30 @@ The AI system provides risk information and recommendations, while counsellors a
 | **Follow-up Scheduling**    | Support continued monitoring                                      |
 | **Support Resources**       | Provide access to relevant assistance                             |
 
+## Counsellor Dashboard — Planned Enhancements
+
+The counsellor workspace will be expanded to support day-to-day case coordination, workload visibility, district-level service planning and timely follow-up.
+
+### Workload & task management
+
+- **Counsellor workload analytics:** Show assigned cases, active caseload, workload distribution, follow-up frequency and pending work to help identify capacity gaps and balance assignments.
+- **Pending tasks and action-required panel:** Bring overdue follow-ups, unreviewed risk alerts, upcoming appointments and cases requiring intervention into one prioritised view, with clear status and next actions.
+- **Recent activity feed:** Display a time-ordered feed of relevant case updates, check-ins, alert acknowledgements, intervention changes, appointment activity and follow-up notes, subject to role-based access.
+
+### Appointments & scheduling
+
+- **Counselling appointment calendar:** Provide calendar views for upcoming, completed, rescheduled and cancelled appointments, with appointment details, counsellor availability, reminders and follow-up status.
+
+### District insights & service coverage
+
+- **District comparison analytics:** Compare district-level caseload, risk distribution, service utilisation, intervention status, follow-up completion and outcome trends using consistent metrics and clearly defined date ranges.
+- **Improved district map and service coverage:** Add a more detailed geographic view of district-wise service availability, counselling centres, support organisations and coverage gaps. Show only verified service information and avoid exposing victim-level locations.
+- **Advanced date-based filters:** Allow users to filter dashboards, activity, appointments and reports by custom date range, preset periods, district, counsellor, case status, risk level and intervention type. Keep filter behaviour consistent across dashboard modules.
+
+All dashboard analytics should respect role-based permissions, minimise exposure of sensitive victim information, and distinguish operational indicators from clinical conclusions. Risk alerts and AI-generated recommendations must remain subject to authorised human review.
+
+---
+
 ---
 
 # Privacy & Security
