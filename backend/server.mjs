@@ -25,11 +25,92 @@ const defaultVictimId = process.env.DEFAULT_VICTIM_ID || "V1001";
 const geminiApiKey = process.env.GEMINI_API_KEY;
 const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+async function requireSupabaseUser(request, response, next) {
+  try {
+    const authorization = request.headers.authorization || "";
+    const accessToken = authorization.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : "";
+    if (!accessToken) {
+      return response.status(401).json({ error: "Authentication required" });
+    }
+    if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
+      return response.status(503).json({ error: "Supabase authentication is not configured on the API server" });
+    }
+
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    if (!authResponse.ok) {
+      return response.status(401).json({ error: "Your session is invalid or expired" });
+    }
+    const user = await authResponse.json();
+    const profileResponse = await fetch(
+      `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=*`,
+      {
+        headers: {
+          apikey: supabaseServiceRoleKey,
+          Authorization: `Bearer ${supabaseServiceRoleKey}`,
+        },
+      }
+    );
+    if (!profileResponse.ok) {
+      return response.status(503).json({ error: "Unable to load your account permissions" });
+    }
+    const profiles = await profileResponse.json();
+    if (!profiles.length) {
+      return response.status(403).json({ error: "Your account profile is not provisioned" });
+    }
+    request.auth = { user, profile: profiles[0], accessToken };
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+function requireRole(...roles) {
+  return (request, response, next) => {
+    if (!request.auth || !roles.includes(request.auth.profile.role)) {
+      return response.status(403).json({ error: "You do not have permission to access this resource" });
+    }
+    return next();
+  };
+}
+
+async function assignVictimIdentity(userId, victimId) {
+  const response = await fetch(
+    `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&victim_id=is.null`,
+    {
+      method: "PATCH",
+      headers: {
+        apikey: supabaseServiceRoleKey,
+        Authorization: `Bearer ${supabaseServiceRoleKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({ victim_id: victimId }),
+    }
+  );
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || "Unable to link this victim account");
+  }
+  return response.json();
+}
+
+
 const app = express();
-const configuredClientOrigin = process.env.CLIENT_ORIGIN;
+const configuredClientOrigin = process.env.CLIENT_ORIGIN || "https://nirbhaymind.vercel.app,http://localhost:5173";
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || !configuredClientOrigin) {
+    if (!origin) {
       callback(null, true);
       return;
     }
@@ -473,7 +554,7 @@ app.get("/api/health", (_request, response) => {
 
 });
 
-app.get("/api/v1/risk-overview", async (_request, response, next) => {
+app.get("/api/v1/risk-overview", requireSupabaseUser, requireRole("district_admin", "state_admin"), async (_request, response, next) => {
   try {
     await refreshCounsellorDatasetIfStale();
     response.json({
@@ -486,7 +567,7 @@ app.get("/api/v1/risk-overview", async (_request, response, next) => {
   }
 });
 
-app.post("/api/v1/chat", async (request, response, next) => {
+app.post("/api/v1/chat", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
   if (typeof request.body.message !== "string" || !request.body.message.trim()) {
     return response.status(400).json({ error: "message is required" });
   }
@@ -540,6 +621,32 @@ app.post("/api/v1/chat", async (request, response, next) => {
   }
 });
 
+
+app.post("/api/auth/link-victim", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
+  try {
+    if (request.auth.profile.victim_id) {
+      return response.status(409).json({ error: "A victim identity is already linked to this account" });
+    }
+    await refreshDatasetIfStale();
+    const victimId = String(request.body.victimId || "").trim();
+    const caseId = String(request.body.caseId || "").trim();
+    const victim = getVictim(victimId);
+    if (!victim || victim.caseId !== caseId) {
+      return response.status(401).json({ error: "Victim ID or Case ID could not be verified" });
+    }
+    const assigned = await assignVictimIdentity(request.auth.user.id, victim.victimId);
+    if (!assigned.length) {
+      return response.status(409).json({ error: "This victim identity is already linked or the profile changed. Contact support." });
+    }
+    return response.json({ profile: assigned[0] });
+  } catch (error) {
+    if (/duplicate key|unique constraint/i.test(error.message)) {
+      return response.status(409).json({ error: "This victim identity is already linked to another account" });
+    }
+    return next(error);
+  }
+});
+
 app.post("/api/auth/login", async (request, response, next) => {
   try {
     await refreshDatasetIfStale();
@@ -576,7 +683,7 @@ app.post("/api/auth/counsellor-login", async (request, response, next) => {
   }
 });
 
-app.get("/api/v1/counsellors/:counsellorId/dashboard", async (request, response, next) => {
+app.get("/api/v1/counsellors/:counsellorId/dashboard", requireSupabaseUser, requireRole("counsellor"), async (request, response, next) => {
   try {
     await refreshCounsellorDatasetIfStale();
     const counsellor = counsellorDataset.find(
@@ -615,7 +722,7 @@ app.get("/api/v1/counsellors/:counsellorId/dashboard", async (request, response,
   }
 });
 
-app.post("/api/dataset/sync", async (_request, response, next) => {
+app.post("/api/dataset/sync", requireSupabaseUser, requireRole("state_admin"), async (_request, response, next) => {
   try {
     await syncDataset();
   } catch (error) {
@@ -638,7 +745,7 @@ app.post("/api/dataset/sync", async (_request, response, next) => {
   });
 });
 
-app.get("/api/v1/dashboard/:victimId", async (request, response, next) => {
+app.get("/api/v1/dashboard/:victimId", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
   try {
     await refreshDatasetIfStale();
     const victim = getVictim(request.params.victimId);
@@ -683,7 +790,7 @@ app.get("/api/v1/dashboard/:victimId", async (request, response, next) => {
   }
 });
 
-app.get("/api/v1/victims/:victimId/checkins", async (request, response, next) => {
+app.get("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
   try {
     const victim = getVictim(request.params.victimId);
     if (!victim) return response.status(404).json({ error: "Victim not found" });
@@ -694,7 +801,7 @@ app.get("/api/v1/victims/:victimId/checkins", async (request, response, next) =>
   }
 });
 
-app.post("/api/v1/victims/:victimId/checkins", async (request, response, next) => {
+app.post("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
   try {
     if (!getVictim(request.params.victimId)) {
       return response.status(404).json({ error: "Victim not found" });
@@ -709,7 +816,7 @@ app.post("/api/v1/victims/:victimId/checkins", async (request, response, next) =
   }
 });
 
-app.get("/api/v1/victims/:victimId/case", (request, response) => {
+app.get("/api/v1/victims/:victimId/case", requireSupabaseUser, requireRole("victim"), (request, response) => {
   const victim = getVictim(request.params.victimId);
   if (!victim) return response.status(404).json({ error: "Victim not found" });
   response.json(victim);
