@@ -36,12 +36,12 @@ const districts = [
 ];
 
 const initialStaff = [
-  { id: "COU-1042", name: "Ananya Sen", district: "Kolkata", role: "Counsellor", caseload: 18, status: "Active" },
-  { id: "COU-1088", name: "Ritwik Das", district: "Howrah", role: "Counsellor", caseload: 21, status: "Active" },
-  { id: "COU-1120", name: "Sohini Roy", district: "North 24 Parganas", role: "Counsellor", caseload: 14, status: "Active" },
-  { id: "COU-1164", name: "Arjun Dey", district: "Murshidabad", role: "Counsellor", caseload: 23, status: "Active" },
-  { id: "ADM-2001", name: "District Admin — Kolkata", district: "Kolkata", role: "District Administrator", caseload: 0, status: "Active" },
-  { id: "COU-1205", name: "Moumita Paul", district: "Malda", role: "Counsellor", caseload: 19, status: "Inactive" }
+  { id: "COU-1042", name: "Ananya Sen", district: "Kolkata", role: "Counsellor", caseload: 18, sessions: 42, followups: 4, status: "Active" },
+  { id: "COU-1088", name: "Ritwik Das", district: "Howrah", role: "Counsellor", caseload: 21, sessions: 36, followups: 6, status: "Active" },
+  { id: "COU-1120", name: "Sohini Roy", district: "North 24 Parganas", role: "Counsellor", caseload: 14, sessions: 39, followups: 2, status: "Active" },
+  { id: "COU-1164", name: "Arjun Dey", district: "Murshidabad", role: "Counsellor", caseload: 23, sessions: 31, followups: 8, status: "Active" },
+  { id: "ADM-2001", name: "District Admin — Kolkata", district: "Kolkata", role: "District Administrator", caseload: 0, sessions: 0, followups: 0, status: "Active" },
+  { id: "COU-1205", name: "Moumita Paul", district: "Malda", role: "Counsellor", caseload: 19, sessions: 27, followups: 5, status: "Inactive" }
 ];
 
 const initialCases = [
@@ -128,7 +128,7 @@ function StateAdministratorDashboard({ onLogout, theme = "light", onToggleTheme 
     event.preventDefault();
     if (!staffForm.name.trim()) return;
     const id = `USR-${String(Date.now()).slice(-5)}`;
-    setStaff(previous => [...previous, { id, name: staffForm.name.trim(), district: staffForm.district, role: staffForm.role, caseload: 0, status: "Active" }]);
+    setStaff(previous => [...previous, { id, name: staffForm.name.trim(), district: staffForm.district, role: staffForm.role, caseload: 0, sessions: 0, followups: 0, status: "Active" }]);
     record(`Added demo staff record ${id}`);
     setStaffForm({ name: "", district: "Kolkata", role: "Counsellor" });
     setShowStaffForm(false);
@@ -181,7 +181,7 @@ function StateAdministratorDashboard({ onLogout, theme = "light", onToggleTheme 
     <SectionTitle eyebrow="PEOPLE & CAPACITY" title="Counsellors & Staff" description="Review staff deployment, caseloads and district staffing gaps." action={<button className="sa-primary-button" onClick={()=>setShowStaffForm(v=>!v)}><Plus size={16}/> Add staff</button>}/>
     <div className="sa-metric-grid sa-three"><Metric label="Total counsellors" value={total("counsellors")} note="Illustrative district totals" icon={Users}/><Metric label="Active staff records" value={activeStaff.length} note="In this demo list" icon={CheckCircle2} tone="green"/><Metric label="Staff shortage districts" value={districts.filter(d=>d.counsellors<5).length} note="Fewer than 5 counsellors" icon={AlertTriangle} tone="red"/></div>
     {showStaffForm&&<form className="sa-panel sa-staff-form" onSubmit={addStaff}><h3>Add staff record <small>· local demo only</small></h3><input required placeholder="Full name" value={staffForm.name} onChange={e=>setStaffForm({...staffForm,name:e.target.value})}/><select value={staffForm.role} onChange={e=>setStaffForm({...staffForm,role:e.target.value})}><option>Counsellor</option><option>District Administrator</option></select><select value={staffForm.district} onChange={e=>setStaffForm({...staffForm,district:e.target.value})}>{districtNames.map(n=><option key={n}>{n}</option>)}</select><button className="sa-primary-button" type="submit">Save demo record</button></form>}
-    <div className="sa-panel sa-table-panel"><div className="sa-panel-heading"><div><h3>Staff directory</h3><p>Demo records · changes stay in this browser session</p></div></div><div className="sa-table-scroll"><table><thead><tr><th>Name / ID</th><th>Role</th><th>District</th><th>Caseload</th><th>Status</th><th>Actions</th></tr></thead><tbody>{staff.map(person=><tr key={person.id}><td><b>{person.name}</b><small>{person.id}</small></td><td>{person.role}</td><td>{person.district}</td><td>{person.caseload}</td><td><span className={`sa-status ${person.status.toLowerCase()}`}>{person.status}</span></td><td><button className="sa-icon-button" title="Edit staff name" onClick={()=>{const nextName=window.prompt("Update staff name",person.name);if(nextName&&nextName.trim()){setStaff(prev=>prev.map(p=>p.id===person.id?{...p,name:nextName.trim()}:p));record(`Edited staff record ${person.id}`);}}}><Pencil size={15}/></button><button className="sa-icon-button" title="Reassign to selected district" onClick={()=>{setStaff(prev=>prev.map(p=>p.id===person.id?{...p,district:selectedDistrict}:p));record(`Reassigned ${person.id} to ${selectedDistrict}`);}}><MapPin size={16}/></button><button className="sa-icon-button" title="Activate / deactivate" onClick={()=>{setStaff(prev=>prev.map(p=>p.id===person.id?{...p,status:p.status==="Active"?"Inactive":"Active"}:p));record(`Changed status for ${person.id}`);}}><UserX size={16}/></button></td></tr>)}</tbody></table></div></div>
+    <div className="sa-panel sa-table-panel"><div className="sa-panel-heading"><div><h3>Staff directory</h3><p>Demo records · changes stay in this browser session</p></div></div><div className="sa-table-scroll"><table><thead><tr><th>Name / ID</th><th>Role</th><th>District</th><th>Caseload</th><th>Sessions</th><th>Pending follow-ups</th><th>Status</th><th>Actions</th></tr></thead><tbody>{staff.map(person=><tr key={person.id}><td><b>{person.name}</b><small>{person.id}</small></td><td>{person.role}</td><td>{person.district}</td><td>{person.caseload}</td><td>{person.sessions ?? 0}</td><td>{person.followups ?? 0}</td><td><span className={`sa-status ${person.status.toLowerCase()}`}>{person.status}</span></td><td><button className="sa-icon-button" title="Edit staff name" onClick={()=>{const nextName=window.prompt("Update staff name",person.name);if(nextName&&nextName.trim()){setStaff(prev=>prev.map(p=>p.id===person.id?{...p,name:nextName.trim()}:p));record(`Edited staff record ${person.id}`);}}}><Pencil size={15}/></button><button className="sa-icon-button" title="Reassign to selected district" onClick={()=>{setStaff(prev=>prev.map(p=>p.id===person.id?{...p,district:selectedDistrict}:p));record(`Reassigned ${person.id} to ${selectedDistrict}`);}}><MapPin size={16}/></button><button className="sa-icon-button" title="Activate / deactivate" onClick={()=>{setStaff(prev=>prev.map(p=>p.id===person.id?{...p,status:p.status==="Active"?"Inactive":"Active"}:p));record(`Changed status for ${person.id}`);}}><UserX size={16}/></button></td></tr>)}</tbody></table></div></div>
   </>;
 
   const renderCases = () => <>
