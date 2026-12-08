@@ -84,6 +84,13 @@ function requireRole(...roles) {
   };
 }
 
+function requireOwnVictim(request, response, next) {
+  if (request.auth?.profile?.victim_id?.toLowerCase() !== String(request.params.victimId || "").toLowerCase()) {
+    return response.status(403).json({ error: "You can only access your own victim records" });
+  }
+  return next();
+}
+
 async function assignVictimIdentity(userId, victimId) {
   const response = await fetch(
     `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&victim_id=is.null`,
@@ -685,6 +692,9 @@ app.post("/api/auth/counsellor-login", async (request, response, next) => {
 
 app.get("/api/v1/counsellors/:counsellorId/dashboard", requireSupabaseUser, requireRole("counsellor"), async (request, response, next) => {
   try {
+    if (request.auth.profile.counsellor_id?.toLowerCase() !== request.params.counsellorId.toLowerCase()) {
+      return response.status(403).json({ error: "You can only access your assigned counsellor dashboard" });
+    }
     await refreshCounsellorDatasetIfStale();
     const counsellor = counsellorDataset.find(
       (row) =>
@@ -745,7 +755,7 @@ app.post("/api/dataset/sync", requireSupabaseUser, requireRole("state_admin"), a
   });
 });
 
-app.get("/api/v1/dashboard/:victimId", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
+app.get("/api/v1/dashboard/:victimId", requireSupabaseUser, requireRole("victim"), requireOwnVictim, async (request, response, next) => {
   try {
     await refreshDatasetIfStale();
     const victim = getVictim(request.params.victimId);
@@ -790,7 +800,7 @@ app.get("/api/v1/dashboard/:victimId", requireSupabaseUser, requireRole("victim"
   }
 });
 
-app.get("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
+app.get("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole("victim"), requireOwnVictim, async (request, response, next) => {
   try {
     const victim = getVictim(request.params.victimId);
     if (!victim) return response.status(404).json({ error: "Victim not found" });
@@ -801,7 +811,7 @@ app.get("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole("
   }
 });
 
-app.post("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole("victim"), async (request, response, next) => {
+app.post("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole("victim"), requireOwnVictim, async (request, response, next) => {
   try {
     if (!getVictim(request.params.victimId)) {
       return response.status(404).json({ error: "Victim not found" });
@@ -816,7 +826,7 @@ app.post("/api/v1/victims/:victimId/checkins", requireSupabaseUser, requireRole(
   }
 });
 
-app.get("/api/v1/victims/:victimId/case", requireSupabaseUser, requireRole("victim"), (request, response) => {
+app.get("/api/v1/victims/:victimId/case", requireSupabaseUser, requireRole("victim"), requireOwnVictim, (request, response) => {
   const victim = getVictim(request.params.victimId);
   if (!victim) return response.status(404).json({ error: "Victim not found" });
   response.json(victim);
