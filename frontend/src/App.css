@@ -5562,3 +5562,31 @@ button.profile-setting-card {
     padding: 23px 17px;
   }
 }
+
+
+/* State administrator shortcut on the login screen */
+.login-state-admin {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 13px 14px;
+  border: 1px solid #d8c2c8;
+  border-radius: 12px;
+  background: #f7eef0;
+  color: #54202e;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.login-state-admin:hover {
+  background: #f0e1e5;
+  box-shadow: 0 6px 16px rgba(84, 32, 46, .1);
+  transform: translateY(-1px);
+}
+.login-state-admin > span:nth-child(2) { flex: 1; min-width: 0; }
+.login-state-admin b,.login-state-admin small { display: block; }
+.login-state-admin b { font-size: 13px; }
+.login-state-admin small { margin-top: 3px; color: #806a70; font-size: 10px; }
+.login-state-admin-arrow { font-size: 20px; }
