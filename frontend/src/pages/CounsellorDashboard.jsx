@@ -1,6 +1,7 @@
 import nirbhaymindLogo from "../assets/nirbhaymind_logo.jpg";
 
 import {
+  Activity,
   Bell,
   CalendarDays,
   ChevronDown,
@@ -5562,7 +5563,6 @@ function CounsellorOperationsPanel({
   );
   const visibleActivities = activities.filter((activity) => inRange(activity.date));
   const coverage = coverageByDistrict[coverageDistrict] || coverageByDistrict[assignedDistrict] || coverageByDistrict.Kolkata;
-  const metricLabel = districtMetric === "caseload" ? "Active caseload" : districtMetric === "followups" ? "Follow-up completion" : "Service coverage";
   const metricValue = (row) => row[districtMetric];
 
   const completeTask = (taskId) => {
