@@ -5522,7 +5522,15 @@ function CounsellorDashboard({
         )}
 
         <footer className="counsellor-footer">
-          © {new Date().getFullYear()} NirbhayMind. All rights reserved.
+          <div className="counsellor-footer-brand">
+            <img src={nirbhaymindLogo} alt="" />
+            <div><strong>NirbhayMind</strong><span>Statewide care coordination platform</span></div>
+          </div>
+          <p>Handle every case with care, dignity and confidentiality.</p>
+          <div className="counsellor-footer-meta">
+            <span>Privacy &amp; data protection</span><span>Help &amp; support</span><span>Administrative assistance</span>
+          </div>
+          <small>© {new Date().getFullYear()} NirbhayMind. All rights reserved.</small>
         </footer>
 
       </main>
