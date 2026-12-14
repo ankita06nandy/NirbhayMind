@@ -144,6 +144,14 @@
   min-width: 0;
 }
 
+.counsellor-footer {
+  padding: 20px 30px;
+  border-top: 1px solid #e5dfd2;
+  color: #8a8177;
+  font-size: 12px;
+  text-align: center;
+}
+
 /* =========================================================
    HEADER
 ========================================================= */

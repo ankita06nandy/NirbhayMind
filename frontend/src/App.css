@@ -4694,6 +4694,8 @@ button {
 
 .profile-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: #f8f3ec;
   color: #4f403b;
 }
@@ -4759,9 +4761,22 @@ button {
 .profile-content {
   width: 100%;
   max-width: 850px;
+  flex: 1;
   margin: 0 auto;
   padding: 28px 24px 45px;
   box-sizing: border-box;
+}
+
+.profile-footer {
+  width: 100%;
+  max-width: 850px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 18px 24px 24px;
+  border-top: 1px solid #eadfd5;
+  color: #a2948c;
+  font-size: 12px;
+  text-align: center;
 }
 
 

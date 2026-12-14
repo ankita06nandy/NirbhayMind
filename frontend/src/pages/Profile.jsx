@@ -396,6 +396,10 @@ function Profile({ onBack, profile, language, onLanguageChange, onNavigate, onLo
 
       </main>
 
+      <footer className="profile-footer">
+        © {new Date().getFullYear()} NirbhayMind. All rights reserved.
+      </footer>
+
     </div>
   );
 }
