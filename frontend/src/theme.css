@@ -47,6 +47,11 @@
   background: #171719 !important;
   color: #eee8e3;
 }
+[data-theme="dark"] .profile-footer,
+[data-theme="dark"] .counsellor-footer {
+  border-color: #443b43;
+  color: #bfb2ad;
+}
 
 /* Reusable toggle */
 .theme-toggle {

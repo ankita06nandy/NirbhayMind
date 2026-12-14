@@ -5521,6 +5521,10 @@ function CounsellorDashboard({
 
         )}
 
+        <footer className="counsellor-footer">
+          © {new Date().getFullYear()} NirbhayMind. All rights reserved.
+        </footer>
+
       </main>
 
     </div>
