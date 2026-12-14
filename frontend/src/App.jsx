@@ -1099,6 +1099,22 @@ if (currentPage === "sms") {
       </section>
 
 
+      <footer className="victim-dashboard-footer">
+        <div className="victim-footer-brand">
+          <img src={nirbhaymindLogo} alt="" />
+          <div><strong>NirbhayMind</strong><span>Support. Safety. Strength.</span></div>
+        </div>
+        <p>Your safety and wellbeing matter. Reach out whenever you need support.</p>
+        <div className="victim-footer-links">
+          <span>Privacy &amp; confidentiality</span>
+          <span> · </span>
+          <span>Help &amp; support</span>
+          <span> · </span>
+          <span>Emergency assistance</span>
+        </div>
+        <small>© {new Date().getFullYear()} NirbhayMind. All rights reserved.</small>
+      </footer>
+
       {/* =====================================
           BOTTOM NAV
       ===================================== */}
